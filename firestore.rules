@@ -1,0 +1,126 @@
+rules_version = '2';
+
+// Reglas de BodegaLat.
+// La app inicia una sesión ANÓNIMA de Firebase Auth (invisible para el usuario)
+// y solo con esa sesión se puede leer/escribir. Además se valida la forma de
+// cada documento para evitar datos corruptos.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function conSesion() {
+      return request.auth != null;
+    }
+
+    function datos() {
+      return request.resource.data;
+    }
+
+    function texto(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    function cantidad(v) {
+      return v is int && v > 0 && v <= 1000000;
+    }
+
+    function tipoValido(t) {
+      return t in ['frasco_original', 'frasco_muestra', 'sachet_original', 'sachet_muestra'];
+    }
+
+    function tipoDespacho(t) {
+      return t in ['frasco_original', 'sachet_original'];
+    }
+
+    function dia(v) {
+      return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    // ---------- Configuración (PIN) ----------
+    match /config/{docId} {
+      allow read: if conSesion();
+      allow create, update: if conSesion()
+        && docId == 'app'
+        && datos().keys().hasOnly(['pinHash', 'seeded'])
+        && datos().pinHash is string && datos().pinHash.size() == 64
+        && datos().seeded is bool;
+      allow delete: if false;
+    }
+
+    // ---------- Productos ----------
+    match /productos/{id} {
+      allow read, delete: if conSesion();
+      allow create, update: if conSesion()
+        && datos().keys().hasOnly(['tipo', 'nombre', 'activo'])
+        && tipoValido(datos().tipo)
+        && texto(datos().nombre, 1, 80)
+        && datos().activo is bool;
+    }
+
+    // ---------- Responsables ----------
+    match /responsables/{id} {
+      allow read: if conSesion();
+      allow create, update: if conSesion()
+        && datos().keys().hasOnly(['nombre', 'activo'])
+        && texto(datos().nombre, 1, 80)
+        && datos().activo is bool;
+      // Se desactivan, no se borran (se conserva el historial).
+      allow delete: if false;
+    }
+
+    // ---------- Tareas de producción ----------
+    match /tareas/{id} {
+      allow read, delete: if conSesion();
+      allow create, update: if conSesion()
+        && datos().keys().hasOnly([
+             'tipo', 'producto', 'lote', 'cantidadTotal', 'cantidadHecha',
+             'responsable', 'estado', 'creadaEn', 'actualizadaEn'])
+        && tipoValido(datos().tipo)
+        && texto(datos().producto, 1, 80)
+        && texto(datos().lote, 0, 40)
+        && cantidad(datos().cantidadTotal)
+        && datos().cantidadHecha is int
+        && datos().cantidadHecha >= 0
+        && datos().cantidadHecha <= datos().cantidadTotal
+        && texto(datos().responsable, 1, 80)
+        && datos().estado in ['pendiente', 'finalizada']
+        && datos().creadaEn is timestamp
+        && datos().actualizadaEn is timestamp;
+    }
+
+    // ---------- Avances (producción FINALIZADA) ----------
+    match /avances/{id} {
+      allow read, delete: if conSesion();
+      allow create: if conSesion()
+        && datos().keys().hasOnly([
+             'tareaId', 'tipo', 'producto', 'lote', 'cantidad', 'responsable', 'fecha', 'dia'])
+        && texto(datos().tareaId, 1, 100)
+        && tipoValido(datos().tipo)
+        && texto(datos().producto, 1, 80)
+        && texto(datos().lote, 0, 40)
+        && cantidad(datos().cantidad)
+        && texto(datos().responsable, 1, 80)
+        && datos().fecha is timestamp
+        && dia(datos().dia);
+      // Un avance no se edita: se anula (elimina) y se registra de nuevo.
+      allow update: if false;
+    }
+
+    // ---------- Despachos ----------
+    match /despachos/{id} {
+      allow read, delete: if conSesion();
+      allow create, update: if conSesion()
+        && datos().keys().hasOnly(['tipo', 'producto', 'lote', 'cantidad', 'fecha', 'dia'])
+        && tipoDespacho(datos().tipo)
+        && texto(datos().producto, 1, 80)
+        && texto(datos().lote, 0, 40)
+        && cantidad(datos().cantidad)
+        && datos().fecha is timestamp
+        && dia(datos().dia);
+    }
+
+    // Todo lo demás, bloqueado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

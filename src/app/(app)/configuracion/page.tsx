@@ -1,0 +1,17 @@
+"use client";
+
+import { TituloPagina } from "@/components/ui/Elementos";
+import { ResponsablesManager } from "@/components/config/ResponsablesManager";
+import { ProductosManager } from "@/components/config/ProductosManager";
+import { CambiarPin } from "@/components/config/CambiarPin";
+
+export default function ConfiguracionPage() {
+  return (
+    <div className="space-y-4">
+      <TituloPagina titulo="Configuración" />
+      <ResponsablesManager />
+      <ProductosManager />
+      <CambiarPin />
+    </div>
+  );
+}
