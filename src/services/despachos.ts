@@ -2,6 +2,7 @@ import {
   addDoc,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDocs,
   onSnapshot,
@@ -13,8 +14,9 @@ import {
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { diaLima } from "@/lib/dates";
+import { conTotales } from "@/lib/cajas";
 import type { Despacho, DespachoInput, RangoDias } from "@/types";
-import { aFecha, num, porFechaAsc, porFechaDesc, txt, type Snap } from "./common";
+import { aFecha, leerCantidadDoc, porFechaAsc, porFechaDesc, txt, type Snap } from "./common";
 
 const colDespachos = () => collection(db(), "despachos");
 
@@ -25,9 +27,18 @@ function aDespacho(s: Snap): Despacho {
     tipo: d.tipo === "sachet_original" ? "sachet_original" : "frasco_original",
     producto: txt(d.producto),
     lote: txt(d.lote),
-    cantidad: num(d.cantidad),
     fecha: aFecha(d.fecha),
     dia: txt(d.dia),
+    ...leerCantidadDoc(d),
+  };
+}
+
+function datosDespacho(input: DespachoInput) {
+  return {
+    tipo: input.tipo,
+    producto: input.producto,
+    lote: input.lote,
+    ...conTotales(input),
   };
 }
 
@@ -61,12 +72,19 @@ export async function obtenerDespachos(rango: RangoDias): Promise<Despacho[]> {
 
 /** La fecha es automática: el día actual en Lima. */
 export function crearDespacho(input: DespachoInput) {
-  return addDoc(colDespachos(), { ...input, fecha: serverTimestamp(), dia: diaLima() });
+  return addDoc(colDespachos(), {
+    ...datosDespacho(input),
+    fecha: serverTimestamp(),
+    dia: diaLima(),
+  });
 }
 
-/** Edita los datos del despacho; conserva su fecha original. */
+/** Edita los datos del despacho; conserva su fecha original. Quita el campo antiguo "cantidad". */
 export function actualizarDespacho(id: string, input: DespachoInput) {
-  return updateDoc(doc(colDespachos(), id), { ...input });
+  return updateDoc(doc(colDespachos(), id), {
+    ...datosDespacho(input),
+    cantidad: deleteField(),
+  });
 }
 
 export function eliminarDespacho(id: string) {

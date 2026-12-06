@@ -1,7 +1,8 @@
-import { CheckCheck, Pencil, Plus, Tag, Trash2, User } from "lucide-react";
+import { CheckCheck, Package, Pencil, Plus, Tag, Trash2, User } from "lucide-react";
 import { Button, IconButton } from "@/components/ui/Button";
 import { BarraProgreso, TipoBadge } from "@/components/ui/Elementos";
 import { formatNumero } from "@/lib/utils";
+import { desglose, textoPendiente, totalUnidades, unidadesHechas } from "@/lib/cajas";
 import type { Tarea } from "@/types";
 
 interface TareaCardProps {
@@ -12,19 +13,9 @@ interface TareaCardProps {
   onEliminar: () => void;
 }
 
-function Dato({ label, valor, destacado }: { label: string; valor: number; destacado?: boolean }) {
-  return (
-    <div className={destacado ? "rounded-xl bg-brand-50 py-2" : "py-2"}>
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <p className={destacado ? "text-xl font-extrabold text-brand-700" : "text-xl font-bold text-slate-700"}>
-        {formatNumero(valor)}
-      </p>
-    </div>
-  );
-}
-
 export function TareaCard({ tarea, onAvance, onCompletar, onEditar, onEliminar }: TareaCardProps) {
-  const restante = tarea.cantidadTotal - tarea.cantidadHecha;
+  const total = totalUnidades(tarea);
+  const hechas = unidadesHechas(tarea);
   return (
     <article className="card p-4">
       <div className="flex items-start justify-between gap-2">
@@ -52,14 +43,22 @@ export function TareaCard({ tarea, onAvance, onCompletar, onEditar, onEliminar }
         </div>
       </div>
 
-      <div className="mt-3 grid grid-cols-3 text-center">
-        <Dato label="Total" valor={tarea.cantidadTotal} />
-        <Dato label="Hecho" valor={tarea.cantidadHecha} />
-        <Dato label="Restante" valor={restante} destacado />
+      <div className="mt-3 rounded-2xl bg-brand-50 px-4 py-3">
+        <p className="flex items-start gap-2 text-lg font-extrabold leading-snug text-brand-800">
+          <Package size={20} className="mt-1 shrink-0" />
+          <span>Pendiente: {textoPendiente(tarea)}</span>
+        </p>
+        <p className="mt-1 text-sm text-slate-600">
+          Pedido: {desglose(tarea)} = {formatNumero(total)} unid.
+        </p>
       </div>
 
-      <div className="mt-3">
-        <BarraProgreso valor={tarea.cantidadHecha} total={tarea.cantidadTotal} />
+      <div className="mt-3 space-y-1">
+        <BarraProgreso valor={hechas} total={total} />
+        <p className="text-sm text-slate-500">
+          Hecho: <strong className="text-slate-700">{formatNumero(hechas)}</strong> de{" "}
+          {formatNumero(total)} unidades
+        </p>
       </div>
 
       <div className="mt-4 grid grid-cols-[1fr_auto] gap-2">

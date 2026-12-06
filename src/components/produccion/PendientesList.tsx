@@ -6,7 +6,8 @@ import { AvisoError, Cargando, EstadoVacio } from "@/components/ui/Elementos";
 import { useConfirmar } from "@/components/providers/ConfirmProvider";
 import { usePendientes } from "@/hooks/useDatos";
 import { eliminarTarea, registrarAvance } from "@/services/produccion";
-import { formatNumero, mensajeError } from "@/lib/utils";
+import { mensajeError } from "@/lib/utils";
+import { cajasPendientes, saldoPendiente, textoPendiente } from "@/lib/cajas";
 import type { Tarea } from "@/types";
 import { TareaCard } from "./TareaCard";
 import { AvanceModal } from "./AvanceModal";
@@ -26,20 +27,19 @@ export function PendientesList({ filtros }: { filtros: Filtros }) {
   const hayFiltros = Boolean(filtros.responsable || filtros.tipo);
 
   const completarTodo = async (t: Tarea) => {
-    const restante = t.cantidadTotal - t.cantidadHecha;
     const ok = await confirmar({
       titulo: "Completar todo",
       mensaje: (
         <>
-          Se registrarán <strong>{formatNumero(restante)}</strong> unidades de{" "}
-          <strong>{t.producto}</strong> como hechas hoy.
+          Se registrará <strong>{textoPendiente(t)}</strong> de <strong>{t.producto}</strong> como
+          terminado hoy.
         </>
       ),
       textoConfirmar: "Completar",
     });
     if (!ok) return;
     try {
-      await registrarAvance(t.id, restante);
+      await registrarAvance(t.id, { cajas: cajasPendientes(t), terminoSaldo: saldoPendiente(t) });
       toast.success(`¡${t.producto} completado! 🎉`);
     } catch (err) {
       toast.error(mensajeError(err));
@@ -52,9 +52,7 @@ export function PendientesList({ filtros }: { filtros: Filtros }) {
       mensaje: (
         <>
           ¿Eliminar la tarea de <strong>{t.producto}</strong>?
-          {t.cantidadHecha > 0 && (
-            <> Los avances ya registrados ({formatNumero(t.cantidadHecha)}) se conservan.</>
-          )}
+          {(t.cajasHechas > 0 || t.saldoHecho) && <> Los avances ya registrados se conservan.</>}
         </>
       ),
       textoConfirmar: "Eliminar",

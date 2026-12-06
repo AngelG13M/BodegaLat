@@ -23,42 +23,65 @@ export interface Responsable {
   activo: boolean;
 }
 
-export interface Tarea {
+/**
+ * Cantidad en cajas: `cajas` llenas de `unidadesPorCaja` unidades
+ * más una caja incompleta opcional de `saldo` unidades.
+ */
+export interface Cantidad {
+  unidadesPorCaja: number;
+  cajas: number;
+  /** Unidades de UNA caja incompleta (0 si no hay). */
+  saldo: number;
+}
+
+/** Cantidad con sus totales calculados (como se guarda en avances y despachos). */
+export interface CantidadConTotales extends Cantidad {
+  /** cajas + (saldo > 0 ? 1 : 0) */
+  totalCajas: number;
+  /** unidadesPorCaja * cajas + saldo */
+  totalUnidades: number;
+}
+
+export interface Tarea extends Cantidad {
   id: string;
   tipo: Tipo;
   producto: string;
   lote: string;
-  cantidadTotal: number;
-  cantidadHecha: number;
+  /** Cajas llenas ya terminadas. */
+  cajasHechas: number;
+  /** La caja de saldo ya se terminó. */
+  saldoHecho: boolean;
   responsable: string;
   estado: EstadoTarea;
   creadaEn: Date | null;
   actualizadaEn: Date | null;
+  /** Viene del modelo antiguo (solo "cantidad"). */
+  legado: boolean;
 }
 
 /** Registro FINALIZADO de producción: base del reporte de producción. */
-export interface Avance {
+export interface Avance extends CantidadConTotales {
   id: string;
   tareaId: string;
   tipo: Tipo;
   producto: string;
   lote: string;
-  cantidad: number;
   responsable: string;
   fecha: Date | null;
   /** Día en hora de Lima, formato aaaa-mm-dd. */
   dia: string;
+  legado: boolean;
 }
 
-export interface Despacho {
+export interface Despacho extends CantidadConTotales {
   id: string;
   tipo: TipoDespacho;
   producto: string;
   lote: string;
-  cantidad: number;
   fecha: Date | null;
   /** Día en hora de Lima, formato aaaa-mm-dd. */
   dia: string;
+  legado: boolean;
 }
 
 export interface AppConfig {
@@ -72,9 +95,6 @@ export interface RangoDias {
   hasta: string;
 }
 
-export type TareaInput = Pick<
-  Tarea,
-  "tipo" | "producto" | "lote" | "cantidadTotal" | "responsable"
->;
+export type TareaInput = Pick<Tarea, "tipo" | "producto" | "lote" | "responsable"> & Cantidad;
 
-export type DespachoInput = Pick<Despacho, "tipo" | "producto" | "lote" | "cantidad">;
+export type DespachoInput = Pick<Despacho, "tipo" | "producto" | "lote"> & Cantidad;

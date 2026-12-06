@@ -12,7 +12,8 @@ import { useConfirmar } from "@/components/providers/ConfirmProvider";
 import { useDespachos } from "@/hooks/useDatos";
 import { eliminarDespacho } from "@/services/despachos";
 import { atajosRango, describirRango, formatDia, formatHora } from "@/lib/dates";
-import { agruparPorDia, formatNumero, mensajeError } from "@/lib/utils";
+import { agruparPorDia, mensajeError } from "@/lib/utils";
+import { resumenLinea } from "@/lib/cajas";
 import type { Despacho, RangoDias } from "@/types";
 
 export default function DespachoPage() {
@@ -28,8 +29,8 @@ export default function DespachoPage() {
       titulo: "Eliminar despacho",
       mensaje: (
         <>
-          ¿Eliminar el despacho de <strong>{formatNumero(d.cantidad)}</strong>{" "}
-          <strong>{d.producto}</strong> del {formatDia(d.dia)}?
+          ¿Eliminar el despacho de <strong>{d.producto}</strong> ({resumenLinea(d)}) del{" "}
+          {formatDia(d.dia)}?
         </>
       ),
       textoConfirmar: "Eliminar",
@@ -64,11 +65,12 @@ export default function DespachoPage() {
         />
       ) : (
         grupos.map((g) => (
-          <GrupoDia key={g.dia} dia={g.dia} total={g.total}>
+          <GrupoDia key={g.dia} dia={g.dia} cajas={g.cajas} unidades={g.unidades}>
             {g.items.map((d) => (
               <div key={d.id} className="flex items-center gap-2 py-3 pl-4 pr-2">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base font-bold text-slate-800">{d.producto}</p>
+                  <p className="text-[15px] font-semibold text-brand-700">{resumenLinea(d)}</p>
                   <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
                     <TipoBadge tipo={d.tipo} />
                     {d.lote && (
@@ -83,9 +85,6 @@ export default function DespachoPage() {
                     )}
                   </div>
                 </div>
-                <span className="px-1 text-xl font-extrabold text-brand-700">
-                  {formatNumero(d.cantidad)}
-                </span>
                 <IconButton label="Editar despacho" onClick={() => setFormulario(d)}>
                   <Pencil size={18} />
                 </IconButton>

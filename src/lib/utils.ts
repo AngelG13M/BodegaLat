@@ -31,10 +31,10 @@ export function parseCantidad(valor: string): number | null {
   return Number.isSafeInteger(n) && n > 0 ? n : null;
 }
 
-/** Agrupa registros por `dia` (descendente) con total por día. */
-export function agruparPorDia<T extends { dia: string; cantidad: number }>(
+/** Agrupa registros por `dia` (descendente) con totales de cajas y unidades por día. */
+export function agruparPorDia<T extends { dia: string; totalCajas: number; totalUnidades: number }>(
   registros: T[],
-): { dia: string; total: number; items: T[] }[] {
+): { dia: string; cajas: number; unidades: number; items: T[] }[] {
   const mapa = new Map<string, T[]>();
   for (const r of registros) {
     const lista = mapa.get(r.dia);
@@ -46,7 +46,8 @@ export function agruparPorDia<T extends { dia: string; cantidad: number }>(
     .map(([dia, items]) => ({
       dia,
       items,
-      total: items.reduce((s, i) => s + i.cantidad, 0),
+      cajas: items.reduce((s, i) => s + i.totalCajas, 0),
+      unidades: items.reduce((s, i) => s + i.totalUnidades, 0),
     }));
 }
 

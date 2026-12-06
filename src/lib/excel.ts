@@ -2,7 +2,7 @@
  * Exportación a Excel en el navegador (SheetJS con estilos: xlsx-js-style).
  * Encabezados en negrita, fila de total y nombre de archivo con el rango.
  */
-import type { Avance, Despacho, RangoDias } from "@/types";
+import type { Avance, CantidadConTotales, Despacho, RangoDias } from "@/types";
 import { diaCompacto, formatDia } from "./dates";
 import { tipoLabel } from "./constants";
 
@@ -25,17 +25,17 @@ async function generarExcel(opciones: {
   hoja: string;
   encabezados: string[];
   filas: Celda[][];
-  /** Índice de la columna Cantidad. */
-  colCantidad: number;
+  /** Columnas que se suman en la fila TOTAL. */
+  colsSuma: number[];
   anchos: number[];
   archivo: string;
 }): Promise<void> {
   const XLSX = await import("xlsx-js-style");
-  const { hoja, encabezados, filas, colCantidad, anchos, archivo } = opciones;
+  const { hoja, encabezados, filas, colsSuma, anchos, archivo } = opciones;
 
-  const total = filas.reduce((s, f) => s + Number(f[colCantidad] ?? 0), 0);
+  const sumar = (c: number) => filas.reduce((s, f) => s + Number(f[c] ?? 0), 0);
   const filaTotal: Celda[] = encabezados.map((_, i) =>
-    i === 0 ? "TOTAL" : i === colCantidad ? total : "",
+    i === 0 ? "TOTAL" : colsSuma.includes(i) ? sumar(i) : "",
   );
 
   const ws = XLSX.utils.aoa_to_sheet([encabezados, ...filas, filaTotal]);
@@ -46,22 +46,24 @@ async function generarExcel(opciones: {
     ws[ref].s = ESTILO_ENCABEZADO;
   });
 
-  // Fila de total: fórmula SUM (con valor calculado) y negrita
+  // Fila de total: fórmulas SUM (con valor calculado) y negrita
   const filaTotalIdx = filas.length + 1;
-  const letraCant = XLSX.utils.encode_col(colCantidad);
   encabezados.forEach((_, c) => {
     const ref = XLSX.utils.encode_cell({ r: filaTotalIdx, c });
     ws[ref] = ws[ref] ?? { t: "s", v: "" };
     ws[ref].s = ESTILO_TOTAL;
   });
   if (filas.length > 0) {
-    const ref = XLSX.utils.encode_cell({ r: filaTotalIdx, c: colCantidad });
-    ws[ref] = {
-      t: "n",
-      v: total,
-      f: `SUM(${letraCant}2:${letraCant}${filas.length + 1})`,
-      s: ESTILO_TOTAL,
-    };
+    for (const c of colsSuma) {
+      const ref = XLSX.utils.encode_cell({ r: filaTotalIdx, c });
+      const letra = XLSX.utils.encode_col(c);
+      ws[ref] = {
+        t: "n",
+        v: sumar(c),
+        f: `SUM(${letra}2:${letra}${filas.length + 1})`,
+        s: ESTILO_TOTAL,
+      };
+    }
   }
 
   ws["!cols"] = anchos.map((wch) => ({ wch }));
@@ -76,20 +78,28 @@ function nombreArchivo(modulo: "Produccion" | "Despacho", { desde, hasta }: Rang
   return `BodegaLat_${modulo}_${diaCompacto(desde)}-${diaCompacto(hasta)}.xlsx`;
 }
 
+const COLUMNAS_CANTIDAD = ["Unid. por caja", "Cajas", "Saldo", "Total cajas", "Total unidades"];
+/** Índices (dentro de la fila) de Cajas, Total cajas y Total unidades. */
+const SUMAS = [5, 7, 8];
+
+function columnasCantidad(c: CantidadConTotales): Celda[] {
+  return [c.unidadesPorCaja, c.cajas, c.saldo, c.totalCajas, c.totalUnidades];
+}
+
 export function exportarProduccion(avances: Avance[], rango: RangoDias) {
   return generarExcel({
     hoja: "Producción",
-    encabezados: ["Fecha", "Tipo", "Producto", "Lote", "Cantidad", "Responsable"],
+    encabezados: ["Fecha", "Tipo", "Producto", "Lote", ...COLUMNAS_CANTIDAD, "Responsable"],
     filas: avances.map((a) => [
       formatDia(a.dia),
       tipoLabel(a.tipo),
       a.producto,
       a.lote,
-      a.cantidad,
+      ...columnasCantidad(a),
       a.responsable,
     ]),
-    colCantidad: 4,
-    anchos: [12, 17, 26, 14, 11, 22],
+    colsSuma: SUMAS,
+    anchos: [12, 17, 26, 14, 14, 8, 8, 12, 15, 22],
     archivo: nombreArchivo("Produccion", rango),
   });
 }
@@ -97,16 +107,16 @@ export function exportarProduccion(avances: Avance[], rango: RangoDias) {
 export function exportarDespacho(despachos: Despacho[], rango: RangoDias) {
   return generarExcel({
     hoja: "Despacho",
-    encabezados: ["Fecha", "Tipo", "Producto", "Lote", "Cantidad"],
+    encabezados: ["Fecha", "Tipo", "Producto", "Lote", ...COLUMNAS_CANTIDAD],
     filas: despachos.map((d) => [
       formatDia(d.dia),
       tipoLabel(d.tipo),
       d.producto,
       d.lote,
-      d.cantidad,
+      ...columnasCantidad(d),
     ]),
-    colCantidad: 4,
-    anchos: [12, 17, 26, 14, 11],
+    colsSuma: SUMAS,
+    anchos: [12, 17, 26, 14, 14, 8, 8, 12, 15],
     archivo: nombreArchivo("Despacho", rango),
   });
 }

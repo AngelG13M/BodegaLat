@@ -19,8 +19,30 @@ service cloud.firestore {
       return v is string && v.size() >= min && v.size() <= max;
     }
 
-    function cantidad(v) {
-      return v is int && v > 0 && v <= 1000000;
+    // ---- Cantidades en cajas ----
+    function enteroEntre(v, min, max) {
+      return v is int && v >= min && v <= max;
+    }
+
+    // unidadesPorCaja > 0, cajas >= 0, saldo >= 0 (una caja incompleta: menor que
+    // unidadesPorCaja) y al menos 1 caja o un saldo.
+    function cantidadCajas(d) {
+      return enteroEntre(d.unidadesPorCaja, 1, 100000)
+        && enteroEntre(d.cajas, 0, 10000)
+        && enteroEntre(d.saldo, 0, 99999)
+        && d.saldo < d.unidadesPorCaja
+        && (d.cajas > 0 || d.saldo > 0);
+    }
+
+    // Totales coherentes:
+    //   totalCajas = cajas + (saldo > 0 ? 1 : 0)
+    //   totalUnidades = unidadesPorCaja * cajas + saldo
+    function totalesCajas(d) {
+      return d.totalCajas is int
+        && d.totalUnidades is int
+        && ((d.saldo == 0 && d.totalCajas == d.cajas)
+            || (d.saldo > 0 && d.totalCajas == d.cajas + 1))
+        && d.totalUnidades == d.unidadesPorCaja * d.cajas + d.saldo;
     }
 
     function tipoValido(t) {
@@ -67,37 +89,41 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // ---------- Tareas de producción ----------
+    // ---------- Tareas de producción (en cajas) ----------
     match /tareas/{id} {
       allow read, delete: if conSesion();
       allow create, update: if conSesion()
         && datos().keys().hasOnly([
-             'tipo', 'producto', 'lote', 'cantidadTotal', 'cantidadHecha',
-             'responsable', 'estado', 'creadaEn', 'actualizadaEn'])
+             'tipo', 'producto', 'lote', 'unidadesPorCaja', 'cajas', 'saldo',
+             'cajasHechas', 'saldoHecho', 'responsable', 'estado',
+             'creadaEn', 'actualizadaEn'])
         && tipoValido(datos().tipo)
         && texto(datos().producto, 1, 80)
         && texto(datos().lote, 0, 40)
-        && cantidad(datos().cantidadTotal)
-        && datos().cantidadHecha is int
-        && datos().cantidadHecha >= 0
-        && datos().cantidadHecha <= datos().cantidadTotal
+        && cantidadCajas(datos())
+        && datos().cajasHechas is int
+        && datos().cajasHechas >= 0
+        && datos().cajasHechas <= datos().cajas
+        && datos().saldoHecho is bool
         && texto(datos().responsable, 1, 80)
         && datos().estado in ['pendiente', 'finalizada']
         && datos().creadaEn is timestamp
         && datos().actualizadaEn is timestamp;
     }
 
-    // ---------- Avances (producción FINALIZADA) ----------
+    // ---------- Avances (producción FINALIZADA, en cajas) ----------
     match /avances/{id} {
       allow read, delete: if conSesion();
       allow create: if conSesion()
         && datos().keys().hasOnly([
-             'tareaId', 'tipo', 'producto', 'lote', 'cantidad', 'responsable', 'fecha', 'dia'])
+             'tareaId', 'tipo', 'producto', 'lote', 'unidadesPorCaja', 'cajas', 'saldo',
+             'totalCajas', 'totalUnidades', 'responsable', 'fecha', 'dia'])
         && texto(datos().tareaId, 1, 100)
         && tipoValido(datos().tipo)
         && texto(datos().producto, 1, 80)
         && texto(datos().lote, 0, 40)
-        && cantidad(datos().cantidad)
+        && cantidadCajas(datos())
+        && totalesCajas(datos())
         && texto(datos().responsable, 1, 80)
         && datos().fecha is timestamp
         && dia(datos().dia);
@@ -105,15 +131,18 @@ service cloud.firestore {
       allow update: if false;
     }
 
-    // ---------- Despachos ----------
+    // ---------- Despachos (en cajas) ----------
     match /despachos/{id} {
       allow read, delete: if conSesion();
       allow create, update: if conSesion()
-        && datos().keys().hasOnly(['tipo', 'producto', 'lote', 'cantidad', 'fecha', 'dia'])
+        && datos().keys().hasOnly([
+             'tipo', 'producto', 'lote', 'unidadesPorCaja', 'cajas', 'saldo',
+             'totalCajas', 'totalUnidades', 'fecha', 'dia'])
         && tipoDespacho(datos().tipo)
         && texto(datos().producto, 1, 80)
         && texto(datos().lote, 0, 40)
-        && cantidad(datos().cantidad)
+        && cantidadCajas(datos())
+        && totalesCajas(datos())
         && datos().fecha is timestamp
         && dia(datos().dia);
     }

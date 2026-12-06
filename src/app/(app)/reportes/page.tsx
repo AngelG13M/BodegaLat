@@ -106,7 +106,7 @@ export default function ReportesPage() {
         <BotonReporte
           icono={<ClipboardList size={28} />}
           titulo="Excel Producción"
-          detalle="Fecha, Tipo, Producto, Lote, Cantidad, Responsable"
+          detalle="Fecha, Tipo, Producto, Lote, Unid. por caja, Cajas, Saldo, Totales, Responsable"
           cargando={generando === "produccion"}
           deshabilitado={generando !== null}
           onClick={() => exportar("produccion")}
@@ -114,7 +114,7 @@ export default function ReportesPage() {
         <BotonReporte
           icono={<Truck size={28} />}
           titulo="Excel Despacho"
-          detalle="Fecha, Tipo, Producto, Lote, Cantidad"
+          detalle="Fecha, Tipo, Producto, Lote, Unid. por caja, Cajas, Saldo, Totales"
           cargando={generando === "despacho"}
           deshabilitado={generando !== null}
           onClick={() => exportar("despacho")}
