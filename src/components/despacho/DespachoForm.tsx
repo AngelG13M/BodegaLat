@@ -84,8 +84,10 @@ export function DespachoForm({ despacho, onCerrar }: { despacho?: Despacho; onCe
           Fecha: <strong>{formatDia(despacho?.dia || diaLima())}</strong>
         </div>
 
-        <Campo label="1. Tipo" error={errores.tipo}>
+        <Campo label="1. Tipo" htmlFor="tipo-desp" error={errores.tipo}>
           <TipoSelector
+            id="tipo-desp"
+            invalido={Boolean(errores.tipo)}
             tipos={TIPOS_DESPACHO}
             valor={tipo}
             onCambio={(t) => {
@@ -96,8 +98,9 @@ export function DespachoForm({ despacho, onCerrar }: { despacho?: Despacho; onCe
           />
         </Campo>
 
-        <Campo label="2. Producto" error={errores.producto}>
+        <Campo label="2. Producto" htmlFor="prod-desp" error={errores.producto}>
           <ProductPicker
+            id="prod-desp"
             tipo={tipo}
             valor={producto}
             invalido={Boolean(errores.producto)}

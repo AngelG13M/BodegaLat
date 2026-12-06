@@ -4,6 +4,7 @@ import { TituloPagina } from "@/components/ui/Elementos";
 import { ResponsablesManager } from "@/components/config/ResponsablesManager";
 import { ProductosManager } from "@/components/config/ProductosManager";
 import { CambiarPin } from "@/components/config/CambiarPin";
+import { ZonaPeligrosa } from "@/components/config/ZonaPeligrosa";
 
 export default function ConfiguracionPage() {
   return (
@@ -12,6 +13,7 @@ export default function ConfiguracionPage() {
       <ResponsablesManager />
       <ProductosManager />
       <CambiarPin />
+      <ZonaPeligrosa />
     </div>
   );
 }

@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { User } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
-import { Campo, Input, InputCantidad, Select } from "@/components/ui/Campos";
+import { Campo, Input, InputCantidad } from "@/components/ui/Campos";
+import { Desplegable } from "@/components/ui/Desplegable";
 import { TipoSelector } from "@/components/common/TipoSelector";
 import { ProductPicker } from "@/components/common/ProductPicker";
 import { useCatalogo } from "@/components/providers/CatalogoProvider";
@@ -103,12 +105,19 @@ export function TareaForm({ tarea, onCerrar }: { tarea?: Tarea; onCerrar: () => 
       }
     >
       <div className="space-y-5">
-        <Campo label="1. Tipo" error={errores.tipo}>
-          <TipoSelector tipos={TIPO_VALUES} valor={tipo} onCambio={cambiarTipo} />
+        <Campo label="1. Tipo" htmlFor="tipo" error={errores.tipo}>
+          <TipoSelector
+            id="tipo"
+            tipos={TIPO_VALUES}
+            valor={tipo}
+            onCambio={cambiarTipo}
+            invalido={Boolean(errores.tipo)}
+          />
         </Campo>
 
-        <Campo label="2. Producto" error={errores.producto}>
+        <Campo label="2. Producto" htmlFor="producto" error={errores.producto}>
           <ProductPicker
+            id="producto"
             tipo={tipo}
             valor={producto}
             invalido={Boolean(errores.producto)}
@@ -152,19 +161,23 @@ export function TareaForm({ tarea, onCerrar }: { tarea?: Tarea; onCerrar: () => 
               No hay responsables activos. Agrégalos en <strong>Configuración</strong>.
             </p>
           ) : (
-            <Select
+            <Desplegable
               id="responsable"
-              value={responsable}
-              onChange={(e) => setResponsable(e.target.value)}
-              className={errores.responsable ? "input-error" : undefined}
-            >
-              <option value="">Seleccionar…</option>
-              {opcionesResp.map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </Select>
+              valor={responsable}
+              opciones={opcionesResp.map((n) => ({
+                valor: n,
+                label: n,
+                icono: <User size={18} />,
+              }))}
+              onCambio={(n) => {
+                setResponsable(n);
+                setErrores((e) => ({ ...e, responsable: undefined }));
+              }}
+              buscador={opcionesResp.length > 8}
+              placeholder="Elegir responsable…"
+              placeholderBuscador="Buscar responsable…"
+              invalido={Boolean(errores.responsable)}
+            />
           )}
         </Campo>
       </div>
