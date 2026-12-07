@@ -25,20 +25,20 @@ export interface Responsable {
 
 /**
  * Cantidad en cajas: `cajas` llenas de `unidadesPorCaja` unidades
- * más una caja incompleta opcional de `saldo` unidades.
+ * más varias cajas incompletas (`saldos`), cada una con sus unidades.
  */
 export interface Cantidad {
   unidadesPorCaja: number;
   cajas: number;
-  /** Unidades de UNA caja incompleta (0 si no hay). */
-  saldo: number;
+  /** Unidades de cada caja incompleta (ej. [60, 45]). Puede estar vacía. */
+  saldos: number[];
 }
 
 /** Cantidad con sus totales calculados (como se guarda en avances y despachos). */
 export interface CantidadConTotales extends Cantidad {
-  /** cajas + (saldo > 0 ? 1 : 0) */
+  /** cajas + saldos.length */
   totalCajas: number;
-  /** unidadesPorCaja * cajas + saldo */
+  /** unidadesPorCaja * cajas + suma(saldos) */
   totalUnidades: number;
 }
 
@@ -49,8 +49,8 @@ export interface Tarea extends Cantidad {
   lote: string;
   /** Cajas llenas ya terminadas. */
   cajasHechas: number;
-  /** La caja de saldo ya se terminó. */
-  saldoHecho: boolean;
+  /** saldosHechos[i] = la caja de saldo i ya se terminó (mismo largo que saldos). */
+  saldosHechos: boolean[];
   responsable: string;
   estado: EstadoTarea;
   creadaEn: Date | null;

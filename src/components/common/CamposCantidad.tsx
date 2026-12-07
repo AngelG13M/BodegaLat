@@ -1,9 +1,12 @@
 "use client";
 
-import { Package } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Package, Plus, X } from "lucide-react";
 import { Campo, InputCantidad } from "@/components/ui/Campos";
+import { Button, IconButton } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import {
+  MAX_SALDOS,
   leerCantidad,
   resumenCantidad,
   type CantidadTexto,
@@ -23,7 +26,7 @@ interface CamposCantidadProps {
   ayudaCajas?: string;
 }
 
-/** Unidades por caja + Cajas + Saldo, con resumen en vivo. */
+/** Unidades por caja + Cajas + Saldos (varias cajas incompletas), con resumen en vivo. */
 export function CamposCantidad({
   idBase,
   numero,
@@ -32,9 +35,27 @@ export function CamposCantidad({
   errores,
   ayudaCajas,
 }: CamposCantidadProps) {
-  const set = (campo: keyof CantidadTexto) => (v: string) => onCambio({ ...valor, [campo]: v });
   const c = leerCantidad(valor);
-  const hayCantidad = c !== null && (c.cajas > 0 || c.saldo > 0);
+  const hayCantidad = c !== null && (c.cajas > 0 || c.saldos.length > 0);
+
+  // Enfocar el campo recién agregado.
+  const enfocarUltimo = useRef(false);
+  const listaRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!enfocarUltimo.current) return;
+    enfocarUltimo.current = false;
+    const inputs = listaRef.current?.querySelectorAll<HTMLInputElement>("input");
+    inputs?.[inputs.length - 1]?.focus();
+  }, [valor.saldos.length]);
+
+  const cambiarSaldo = (i: number, texto: string) =>
+    onCambio({ ...valor, saldos: valor.saldos.map((s, j) => (j === i ? texto : s)) });
+  const quitarSaldo = (i: number) =>
+    onCambio({ ...valor, saldos: valor.saldos.filter((_, j) => j !== i) });
+  const agregarSaldo = () => {
+    enfocarUltimo.current = true;
+    onCambio({ ...valor, saldos: [...valor.saldos, ""] });
+  };
 
   return (
     <div className="space-y-4">
@@ -47,40 +68,67 @@ export function CamposCantidad({
           id={`${idBase}-upc`}
           value={valor.unidadesPorCaja}
           invalido={Boolean(errores.unidadesPorCaja)}
-          onChange={(e) => set("unidadesPorCaja")(e.target.value)}
+          onChange={(e) => onCambio({ ...valor, unidadesPorCaja: e.target.value })}
           placeholder="Ej: 150"
         />
       </Campo>
 
       <Campo
-          label={`${numero + 1}. Cajas`}
-          htmlFor={`${idBase}-cajas`}
-          error={errores.cajas}
-          ayuda={ayudaCajas}
-        >
-          <SelectorCajas
-            id={`${idBase}-cajas`}
-            valor={valor.cajas}
-            onCambio={set("cajas")}
-            invalido={Boolean(errores.cajas)}
-          />
-        </Campo>
-        <Campo
-          label={`${numero + 2}. Saldo`}
-          htmlFor={`${idBase}-saldo`}
-          error={errores.saldo}
-          ayuda="Unidades de una caja incompleta (si hay)."
-          opcional
-        >
-          <InputCantidad
-            id={`${idBase}-saldo`}
-            value={valor.saldo}
-            min={0}
-            invalido={Boolean(errores.saldo)}
-            onChange={(e) => set("saldo")(e.target.value)}
-            placeholder="0"
-          />
-        </Campo>
+        label={`${numero + 1}. Cajas llenas`}
+        htmlFor={`${idBase}-cajas`}
+        error={errores.cajas}
+        ayuda={ayudaCajas}
+      >
+        <SelectorCajas
+          id={`${idBase}-cajas`}
+          valor={valor.cajas}
+          onCambio={(v) => onCambio({ ...valor, cajas: v })}
+          invalido={Boolean(errores.cajas)}
+        />
+      </Campo>
+
+      <div className="space-y-2">
+        <p className="text-sm font-semibold text-slate-700">
+          {numero + 2}. Saldos
+          <span className="ml-1 font-normal text-slate-400">(cajas incompletas, opcional)</span>
+        </p>
+
+        <div ref={listaRef} className="space-y-2">
+          {valor.saldos.map((s, i) => {
+            const error = errores.saldos?.[i];
+            return (
+              <div key={i}>
+                <div className="flex items-center gap-2">
+                  <span className="w-20 shrink-0 text-sm font-medium text-slate-500">
+                    Saldo {i + 1}
+                  </span>
+                  <InputCantidad
+                    aria-label={`Unidades del saldo ${i + 1}`}
+                    value={s}
+                    invalido={Boolean(error)}
+                    onChange={(e) => cambiarSaldo(i, e.target.value)}
+                    placeholder="Unidades"
+                  />
+                  <IconButton
+                    label={`Quitar saldo ${i + 1}`}
+                    tono="peligro"
+                    onClick={() => quitarSaldo(i)}
+                  >
+                    <X size={20} />
+                  </IconButton>
+                </div>
+                {error && <p className="mt-1 pl-[5.5rem] text-sm font-medium text-red-600">{error}</p>}
+              </div>
+            );
+          })}
+        </div>
+
+        {valor.saldos.length < MAX_SALDOS && (
+          <Button type="button" variante="secundario" bloque onClick={agregarSaldo}>
+            <Plus size={20} /> Agregar saldo
+          </Button>
+        )}
+      </div>
 
       <div
         aria-live="polite"

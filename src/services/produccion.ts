@@ -17,16 +17,12 @@ import {
 import { db } from "@/lib/firebase";
 import { diaLima } from "@/lib/dates";
 import { TIPO_VALUES } from "@/lib/constants";
-import {
-  cajasPendientes,
-  conTotales,
-  estaCompleta,
-  saldoPendiente,
-} from "@/lib/cajas";
+import { cajasPendientes, conTotales, estaCompleta } from "@/lib/cajas";
 import type { Avance, RangoDias, Tarea, TareaInput, Tipo } from "@/types";
 import {
   aFecha,
   leerCantidadDoc,
+  leerSaldos,
   num,
   porFechaAsc,
   porFechaDesc,
@@ -39,6 +35,14 @@ const colAvances = () => collection(db(), "avances");
 
 function tipoSeguro(v: unknown): Tipo {
   return TIPO_VALUES.includes(v as Tipo) ? (v as Tipo) : "frasco_original";
+}
+
+/** saldosHechos alineado con saldos (admite el formato anterior "saldoHecho"). */
+function leerSaldosHechos(d: DocumentData, cantidad: number): boolean[] {
+  if (Array.isArray(d.saldosHechos)) {
+    return Array.from({ length: cantidad }, (_, i) => d.saldosHechos[i] === true);
+  }
+  return Array.from({ length: cantidad }, () => d.saldoHecho === true);
 }
 
 function aTarea(id: string, d: DocumentData): Tarea {
@@ -54,7 +58,7 @@ function aTarea(id: string, d: DocumentData): Tarea {
   };
 
   if (typeof d.unidadesPorCaja !== "number") {
-    // Modelo antiguo (cantidadTotal / cantidadHecha): una sola "caja" con lo que falta.
+    // Modelo con solo "cantidad" (cantidadTotal / cantidadHecha): una "caja" con lo que falta.
     const total = num(d.cantidadTotal);
     const restante = Math.max(0, total - num(d.cantidadHecha));
     const finalizada = base.estado === "finalizada";
@@ -62,35 +66,41 @@ function aTarea(id: string, d: DocumentData): Tarea {
       ...base,
       unidadesPorCaja: Math.max(1, finalizada ? total : restante),
       cajas: 1,
-      saldo: 0,
+      saldos: [],
       cajasHechas: finalizada ? 1 : 0,
-      saldoHecho: false,
+      saldosHechos: [],
       legado: true,
     };
   }
 
+  const saldos = leerSaldos(d);
   return {
     ...base,
     unidadesPorCaja: num(d.unidadesPorCaja),
     cajas: num(d.cajas),
-    saldo: num(d.saldo),
+    saldos,
     cajasHechas: num(d.cajasHechas),
-    saldoHecho: d.saldoHecho === true,
+    saldosHechos: leerSaldosHechos(d, saldos.length),
     legado: false,
   };
 }
 
-/** Campos de cantidad/progreso; en tareas antiguas también borra los campos viejos. */
-function camposCantidadTarea(t: Pick<Tarea, "unidadesPorCaja" | "cajas" | "saldo" | "cajasHechas" | "saldoHecho" | "legado">) {
+/** Campos de cantidad/progreso. Borra los campos de formatos anteriores si existieran. */
+function camposCantidadTarea(
+  t: Pick<Tarea, "unidadesPorCaja" | "cajas" | "saldos" | "cajasHechas" | "saldosHechos">,
+) {
   return {
     unidadesPorCaja: t.unidadesPorCaja,
     cajas: t.cajas,
-    saldo: t.saldo,
+    saldos: t.saldos,
     cajasHechas: t.cajasHechas,
-    saldoHecho: t.saldoHecho,
+    saldosHechos: t.saldosHechos,
     estado: estaCompleta(t) ? "finalizada" : "pendiente",
     actualizadaEn: serverTimestamp(),
-    ...(t.legado ? { cantidadTotal: deleteField(), cantidadHecha: deleteField() } : {}),
+    cantidadTotal: deleteField(),
+    cantidadHecha: deleteField(),
+    saldo: deleteField(),
+    saldoHecho: deleteField(),
   };
 }
 
@@ -136,12 +146,26 @@ export function crearTarea(input: TareaInput) {
     responsable: input.responsable,
     unidadesPorCaja: input.unidadesPorCaja,
     cajas: input.cajas,
-    saldo: input.saldo,
+    saldos: input.saldos,
     cajasHechas: 0,
-    saldoHecho: false,
+    saldosHechos: input.saldos.map(() => false),
     estado: "pendiente",
     creadaEn: serverTimestamp(),
     actualizadaEn: serverTimestamp(),
+  });
+}
+
+/**
+ * Conserva qué saldos ya estaban hechos al editar: cada saldo nuevo toma el
+ * estado de un saldo anterior con el mismo número de unidades.
+ */
+function reasignarSaldosHechos(actual: Tarea, nuevos: number[]): boolean[] {
+  const hechos = actual.saldos.filter((_, i) => actual.saldosHechos[i]);
+  return nuevos.map((n) => {
+    const i = hechos.indexOf(n);
+    if (i < 0) return false;
+    hechos.splice(i, 1);
+    return true;
   });
 }
 
@@ -162,8 +186,8 @@ export async function actualizarTarea(id: string, input: TareaInput): Promise<bo
       ...actual,
       unidadesPorCaja: input.unidadesPorCaja,
       cajas: input.cajas,
-      saldo: input.saldo,
-      saldoHecho: input.saldo > 0 && actual.saldoHecho,
+      saldos: input.saldos,
+      saldosHechos: reasignarSaldosHechos(actual, input.saldos),
     };
     tx.update(ref, {
       tipo: input.tipo,
@@ -184,8 +208,8 @@ export function eliminarTarea(id: string) {
 export interface AvanceInput {
   /** Cajas llenas terminadas en este avance. */
   cajas: number;
-  /** Se terminó la caja de saldo en este avance. */
-  terminoSaldo: boolean;
+  /** Índices (en tarea.saldos) de las cajas de saldo terminadas en este avance. */
+  saldos: number[];
 }
 
 /**
@@ -204,18 +228,17 @@ export async function registrarAvance(tareaId: string, input: AvanceInput): Prom
     if (!Number.isInteger(input.cajas) || input.cajas < 0 || input.cajas > pendientes) {
       throw new Error(`Las cajas deben estar entre 0 y ${pendientes}.`);
     }
-    if (input.terminoSaldo && !saldoPendiente(tarea)) {
-      throw new Error("La caja de saldo ya estaba terminada.");
+    const indices = Array.from(new Set(input.saldos)).sort((a, b) => a - b);
+    for (const i of indices) {
+      if (i < 0 || i >= tarea.saldos.length) throw new Error("Caja de saldo no válida.");
+      if (tarea.saldosHechos[i]) throw new Error("Esa caja de saldo ya estaba terminada.");
     }
-    if (input.cajas === 0 && !input.terminoSaldo) {
-      throw new Error("Indica al menos 1 caja o la caja de saldo.");
+    if (input.cajas === 0 && indices.length === 0) {
+      throw new Error("Indica al menos 1 caja o 1 caja de saldo.");
     }
 
-    const nueva = {
-      ...tarea,
-      cajasHechas: tarea.cajasHechas + input.cajas,
-      saldoHecho: tarea.saldoHecho || input.terminoSaldo,
-    };
+    const saldosHechos = tarea.saldosHechos.map((h, i) => h || indices.includes(i));
+    const nueva = { ...tarea, cajasHechas: tarea.cajasHechas + input.cajas, saldosHechos };
     tx.update(ref, camposCantidadTarea(nueva));
     tx.set(doc(colAvances()), {
       tareaId,
@@ -226,7 +249,7 @@ export async function registrarAvance(tareaId: string, input: AvanceInput): Prom
       ...conTotales({
         unidadesPorCaja: tarea.unidadesPorCaja,
         cajas: input.cajas,
-        saldo: input.terminoSaldo ? tarea.saldo : 0,
+        saldos: indices.map((i) => tarea.saldos[i]),
       }),
       fecha: serverTimestamp(),
       dia: diaLima(),
@@ -267,9 +290,10 @@ export async function obtenerAvances(rango: RangoDias): Promise<Avance[]> {
 }
 
 /**
- * Anula un avance registrado por error: se elimina y sus cajas (y el saldo,
- * si lo incluía) vuelven a la tarea, que regresa a Pendientes.
- * Los avances del modelo antiguo solo se eliminan.
+ * Anula un avance registrado por error: se elimina y sus cajas y saldos
+ * vuelven a la tarea, que regresa a Pendientes. Los saldos se devuelven
+ * buscando en la tarea una caja de saldo hecha con las mismas unidades.
+ * Los avances con solo "cantidad" (formato antiguo) solo se eliminan.
  */
 export async function anularAvance(avanceId: string): Promise<void> {
   await runTransaction(db(), async (tx) => {
@@ -284,12 +308,17 @@ export async function anularAvance(avanceId: string): Promise<void> {
     if (tareaRef && tareaSnap?.exists()) {
       const tarea = aTarea(tareaSnap.id, tareaSnap.data());
       if (!tarea.legado) {
+        const saldosHechos = [...tarea.saldosHechos];
+        for (const unidades of avance.saldos) {
+          const i = tarea.saldos.findIndex((n, j) => n === unidades && saldosHechos[j]);
+          if (i >= 0) saldosHechos[i] = false;
+        }
         tx.update(
           tareaRef,
           camposCantidadTarea({
             ...tarea,
             cajasHechas: Math.max(0, tarea.cajasHechas - avance.cajas),
-            saldoHecho: avance.saldo > 0 ? false : tarea.saldoHecho,
+            saldosHechos,
           }),
         );
       }

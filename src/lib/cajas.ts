@@ -1,29 +1,36 @@
 /**
  * Cantidades en CAJAS.
- *   totalCajas    = cajas + (saldo > 0 ? 1 : 0)
- *   totalUnidades = unidadesPorCaja * cajas + saldo
+ *   totalCajas    = cajas + saldos.length
+ *   totalUnidades = unidadesPorCaja * cajas + suma(saldos)
+ * Cada saldo es una caja incompleta.
  */
 import type { Cantidad, CantidadConTotales, Tarea } from "@/types";
 import { formatNumero } from "./utils";
 
 export const MAX_UNIDADES_POR_CAJA = 100_000;
 export const MAX_CAJAS = 10_000;
+/** Máximo de cajas de saldo por registro (igual que en firestore.rules). */
+export const MAX_SALDOS = 50;
 /** Opciones rápidas del selector de cajas: x1 … x20. */
 export const CAJAS_RAPIDAS = 20;
 
+export function sumaSaldos(saldos: number[]): number {
+  return saldos.reduce((s, n) => s + n, 0);
+}
+
 export function totalCajas(c: Cantidad): number {
-  return c.cajas + (c.saldo > 0 ? 1 : 0);
+  return c.cajas + c.saldos.length;
 }
 
 export function totalUnidades(c: Cantidad): number {
-  return c.unidadesPorCaja * c.cajas + c.saldo;
+  return c.unidadesPorCaja * c.cajas + sumaSaldos(c.saldos);
 }
 
 export function conTotales(c: Cantidad): CantidadConTotales {
   return {
     unidadesPorCaja: c.unidadesPorCaja,
     cajas: c.cajas,
-    saldo: c.saldo,
+    saldos: [...c.saldos],
     totalCajas: totalCajas(c),
     totalUnidades: totalUnidades(c),
   };
@@ -33,20 +40,25 @@ export function textoCajas(n: number): string {
   return `${formatNumero(n)} ${n === 1 ? "caja" : "cajas"}`;
 }
 
-/** "2 × 150 + saldo 60" · "saldo 60" · "3 × 150" */
+/** "60 + 45" */
+export function textoSaldos(saldos: number[]): string {
+  return saldos.map(formatNumero).join(" + ");
+}
+
+/** "2 × 150 + 60 + 45" · "60 + 45" · "3 × 150" */
 export function desglose(c: Cantidad): string {
   const partes: string[] = [];
   if (c.cajas > 0) partes.push(`${formatNumero(c.cajas)} × ${formatNumero(c.unidadesPorCaja)}`);
-  if (c.saldo > 0) partes.push(`saldo ${formatNumero(c.saldo)}`);
+  partes.push(...c.saldos.map(formatNumero));
   return partes.join(" + ") || "0";
 }
 
-/** "3 cajas · 360 unidades (2 × 150 + saldo 60)" */
+/** "4 cajas · 405 unidades (2 × 150 + 60 + 45)" */
 export function resumenCantidad(c: Cantidad): string {
   return `${textoCajas(totalCajas(c))} · ${formatNumero(totalUnidades(c))} unidades (${desglose(c)})`;
 }
 
-/** "2 × 150 + saldo 60 = 360 unid. (3 cajas)" */
+/** "2 × 150 + 60 + 45 = 405 unid. (4 cajas)" */
 export function resumenLinea(c: Cantidad): string {
   return `${desglose(c)} = ${formatNumero(totalUnidades(c))} unid. (${textoCajas(totalCajas(c))})`;
 }
@@ -57,33 +69,38 @@ export function cajasPendientes(t: Tarea): number {
   return Math.max(0, t.cajas - t.cajasHechas);
 }
 
-export function saldoPendiente(t: Tarea): boolean {
-  return t.saldo > 0 && !t.saldoHecho;
+/** Índices de los saldos que faltan terminar. */
+export function indicesSaldosPendientes(t: Pick<Tarea, "saldos" | "saldosHechos">): number[] {
+  return t.saldos.flatMap((_, i) => (t.saldosHechos[i] ? [] : [i]));
+}
+
+export function saldosPendientes(t: Tarea): number[] {
+  return indicesSaldosPendientes(t).map((i) => t.saldos[i]);
 }
 
 export function unidadesHechas(t: Tarea): number {
-  return t.unidadesPorCaja * Math.min(t.cajasHechas, t.cajas) + (t.saldoHecho ? t.saldo : 0);
+  const saldos = t.saldos.reduce((s, n, i) => s + (t.saldosHechos[i] ? n : 0), 0);
+  return t.unidadesPorCaja * Math.min(t.cajasHechas, t.cajas) + saldos;
 }
 
-export function estaCompleta(c: Cantidad & { cajasHechas: number; saldoHecho: boolean }): boolean {
-  return c.cajasHechas >= c.cajas && (c.saldo === 0 || c.saldoHecho);
+export function estaCompleta(
+  t: Pick<Tarea, "cajas" | "cajasHechas" | "saldos" | "saldosHechos">,
+): boolean {
+  return t.cajasHechas >= t.cajas && t.saldos.every((_, i) => t.saldosHechos[i] === true);
 }
 
-/** Lo que falta, como cantidad: cajas pendientes + saldo si no se terminó. */
+/** Lo que falta, como cantidad. */
 export function cantidadPendiente(t: Tarea): Cantidad {
-  return {
-    unidadesPorCaja: t.unidadesPorCaja,
-    cajas: cajasPendientes(t),
-    saldo: saldoPendiente(t) ? t.saldo : 0,
-  };
+  return { unidadesPorCaja: t.unidadesPorCaja, cajas: cajasPendientes(t), saldos: saldosPendientes(t) };
 }
 
-/** "1 caja de 150 + saldo 60" · "saldo 60" · "3 cajas de 150" */
+/** "1 caja de 150 + saldos 60, 45" · "saldo 60" · "3 cajas de 150" */
 export function textoPendiente(t: Tarea): string {
   const p = cantidadPendiente(t);
   const partes: string[] = [];
   if (p.cajas > 0) partes.push(`${textoCajas(p.cajas)} de ${formatNumero(p.unidadesPorCaja)}`);
-  if (p.saldo > 0) partes.push(`saldo ${formatNumero(p.saldo)}`);
+  if (p.saldos.length === 1) partes.push(`saldo ${formatNumero(p.saldos[0])}`);
+  else if (p.saldos.length > 1) partes.push(`saldos ${p.saldos.map(formatNumero).join(", ")}`);
   return partes.join(" + ") || "nada";
 }
 
@@ -92,13 +109,14 @@ export function textoPendiente(t: Tarea): string {
 export interface CantidadTexto {
   unidadesPorCaja: string;
   cajas: string;
-  saldo: string;
+  saldos: string[];
 }
 
 export interface ErroresCantidad {
   unidadesPorCaja?: string;
   cajas?: string;
-  saldo?: string;
+  /** Error por índice de saldo. */
+  saldos?: Record<number, string>;
   general?: string;
 }
 
@@ -115,19 +133,20 @@ export function cantidadATexto(c?: Cantidad): CantidadTexto {
     ? {
         unidadesPorCaja: String(c.unidadesPorCaja),
         cajas: String(c.cajas),
-        saldo: c.saldo > 0 ? String(c.saldo) : "",
+        saldos: c.saldos.map(String),
       }
-    : { unidadesPorCaja: "", cajas: "1", saldo: "" };
+    : { unidadesPorCaja: "", cajas: "1", saldos: [] };
 }
 
-/** Interpreta lo escrito sin validar (para el resumen en vivo). */
+/** Interpreta lo escrito sin validar (para el resumen en vivo). Ignora saldos incompletos. */
 export function leerCantidad(v: CantidadTexto): Cantidad | null {
   const upc = entero(v.unidadesPorCaja);
   const cajas = entero(v.cajas) ?? 0;
-  const saldo = entero(v.saldo) ?? 0;
-  if (upc === null || Number.isNaN(upc) || upc <= 0) return null;
-  if (Number.isNaN(cajas) || Number.isNaN(saldo)) return null;
-  return { unidadesPorCaja: upc, cajas, saldo };
+  if (upc === null || Number.isNaN(upc) || upc <= 0 || Number.isNaN(cajas)) return null;
+  const saldos = v.saldos
+    .map(entero)
+    .filter((n): n is number => n !== null && !Number.isNaN(n) && n > 0);
+  return { unidadesPorCaja: upc, cajas, saldos };
 }
 
 export function validarCantidad(
@@ -137,10 +156,10 @@ export function validarCantidad(
   const e: ErroresCantidad = {};
   const upc = entero(v.unidadesPorCaja);
   const cajas = entero(v.cajas) ?? 0;
-  const saldo = entero(v.saldo) ?? 0;
+  const upcOk = upc !== null && !Number.isNaN(upc) && upc > 0;
 
   if (upc === null) e.unidadesPorCaja = "Escribe cuántas unidades lleva cada caja.";
-  else if (Number.isNaN(upc) || upc <= 0) e.unidadesPorCaja = "Debe ser un número entero mayor a 0.";
+  else if (!upcOk) e.unidadesPorCaja = "Debe ser un número entero mayor a 0.";
   else if (upc > MAX_UNIDADES_POR_CAJA) e.unidadesPorCaja = "El número es demasiado grande.";
 
   if (Number.isNaN(cajas)) e.cajas = "Debe ser un número entero (0 o más).";
@@ -148,16 +167,25 @@ export function validarCantidad(
   else if (minimos.cajas && cajas < minimos.cajas)
     e.cajas = `No puede ser menor a las cajas ya hechas (${minimos.cajas}).`;
 
-  if (Number.isNaN(saldo)) e.saldo = "Debe ser un número entero (0 o más).";
-  else if (upc && !Number.isNaN(upc) && saldo >= upc)
-    e.saldo = "El saldo es una caja incompleta: debe ser menor que las unidades por caja.";
+  const saldos: number[] = [];
+  const erroresSaldos: Record<number, string> = {};
+  v.saldos.forEach((texto, i) => {
+    const n = entero(texto);
+    if (n === null) erroresSaldos[i] = "Escribe las unidades o quita este saldo.";
+    else if (Number.isNaN(n) || n <= 0) erroresSaldos[i] = "Debe ser un número entero mayor a 0.";
+    else if (upcOk && n >= (upc as number))
+      erroresSaldos[i] = "Es una caja incompleta: debe ser menor que las unidades por caja.";
+    else saldos.push(n);
+  });
+  if (Object.keys(erroresSaldos).length > 0) e.saldos = erroresSaldos;
+  if (v.saldos.length > MAX_SALDOS) e.general = `Máximo ${MAX_SALDOS} cajas de saldo.`;
 
-  if (!e.cajas && !e.saldo && cajas === 0 && saldo === 0)
-    e.general = "Debe haber al menos 1 caja o un saldo.";
+  if (!e.cajas && !e.saldos && !e.general && cajas === 0 && v.saldos.length === 0)
+    e.general = "Debe haber al menos 1 caja llena o 1 saldo.";
 
   const ok = Object.keys(e).length === 0;
   return {
-    cantidad: ok ? { unidadesPorCaja: upc as number, cajas, saldo } : null,
+    cantidad: ok ? { unidadesPorCaja: upc as number, cajas, saldos } : null,
     errores: e,
   };
 }

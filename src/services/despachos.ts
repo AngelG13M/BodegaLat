@@ -79,11 +79,12 @@ export function crearDespacho(input: DespachoInput) {
   });
 }
 
-/** Edita los datos del despacho; conserva su fecha original. Quita el campo antiguo "cantidad". */
+/** Edita los datos del despacho; conserva su fecha original. Quita los campos antiguos "cantidad" y "saldo". */
 export function actualizarDespacho(id: string, input: DespachoInput) {
   return updateDoc(doc(colDespachos(), id), {
     ...datosDespacho(input),
     cantidad: deleteField(),
+    saldo: deleteField(),
   });
 }
 

@@ -7,7 +7,7 @@ import { useConfirmar } from "@/components/providers/ConfirmProvider";
 import { usePendientes } from "@/hooks/useDatos";
 import { eliminarTarea, registrarAvance } from "@/services/produccion";
 import { mensajeError } from "@/lib/utils";
-import { cajasPendientes, saldoPendiente, textoPendiente } from "@/lib/cajas";
+import { cajasPendientes, indicesSaldosPendientes, textoPendiente } from "@/lib/cajas";
 import type { Tarea } from "@/types";
 import { TareaCard } from "./TareaCard";
 import { AvanceModal } from "./AvanceModal";
@@ -39,7 +39,10 @@ export function PendientesList({ filtros }: { filtros: Filtros }) {
     });
     if (!ok) return;
     try {
-      await registrarAvance(t.id, { cajas: cajasPendientes(t), terminoSaldo: saldoPendiente(t) });
+      await registrarAvance(t.id, {
+        cajas: cajasPendientes(t),
+        saldos: indicesSaldosPendientes(t),
+      });
       toast.success(`¡${t.producto} completado! 🎉`);
     } catch (err) {
       toast.error(mensajeError(err));
@@ -52,7 +55,7 @@ export function PendientesList({ filtros }: { filtros: Filtros }) {
       mensaje: (
         <>
           ¿Eliminar la tarea de <strong>{t.producto}</strong>?
-          {(t.cajasHechas > 0 || t.saldoHecho) && <> Los avances ya registrados se conservan.</>}
+          {(t.cajasHechas > 0 || t.saldosHechos.some(Boolean)) && <> Los avances ya registrados se conservan.</>}
         </>
       ),
       textoConfirmar: "Eliminar",

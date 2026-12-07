@@ -11,8 +11,8 @@ import { SelectorCajas } from "@/components/common/SelectorCajas";
 import { cn, formatNumero, mensajeError } from "@/lib/utils";
 import {
   cajasPendientes,
+  indicesSaldosPendientes,
   resumenCantidad,
-  saldoPendiente,
   textoCajas,
   textoPendiente,
 } from "@/lib/cajas";
@@ -22,27 +22,39 @@ import type { Tarea } from "@/types";
 /** Registrar las cajas terminadas hoy de una tarea. */
 export function AvanceModal({ tarea, onCerrar }: { tarea: Tarea; onCerrar: () => void }) {
   const pendientes = cajasPendientes(tarea);
-  const haySaldo = saldoPendiente(tarea);
+  const saldosPend = indicesSaldosPendientes(tarea);
+  const haySaldo = saldosPend.length > 0;
   const [cajas, setCajas] = useState(pendientes > 0 ? "" : "0");
-  const [terminoSaldo, setTerminoSaldo] = useState(false);
+  const [elegidos, setElegidos] = useState<number[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
 
   const n = /^\d+$/.test(cajas.trim()) ? Number(cajas) : null;
   const cantidadAhora =
     n !== null
-      ? { unidadesPorCaja: tarea.unidadesPorCaja, cajas: n, saldo: terminoSaldo ? tarea.saldo : 0 }
+      ? {
+          unidadesPorCaja: tarea.unidadesPorCaja,
+          cajas: n,
+          saldos: saldosPend.filter((i) => elegidos.includes(i)).map((i) => tarea.saldos[i]),
+        }
       : null;
-  const hayAlgo = cantidadAhora !== null && (cantidadAhora.cajas > 0 || cantidadAhora.saldo > 0);
+  const hayAlgo =
+    cantidadAhora !== null && (cantidadAhora.cajas > 0 || cantidadAhora.saldos.length > 0);
+
+  const alternar = (i: number) => {
+    setElegidos((v) => (v.includes(i) ? v.filter((x) => x !== i) : [...v, i]));
+    setError(null);
+  };
 
   const guardar = async () => {
     if (n === null) return setError("Elige cuántas cajas terminaste.");
     if (n > pendientes) return setError(`No puede superar las cajas pendientes (${pendientes}).`);
-    if (n === 0 && !terminoSaldo) return setError("Indica al menos 1 caja o la caja de saldo.");
+    if (n === 0 && elegidos.length === 0)
+      return setError("Indica al menos 1 caja o 1 caja de saldo.");
 
     setGuardando(true);
     try {
-      const completa = await registrarAvance(tarea.id, { cajas: n, terminoSaldo });
+      const completa = await registrarAvance(tarea.id, { cajas: n, saldos: elegidos });
       toast.success(
         completa
           ? `¡${tarea.producto} completado! 🎉`
@@ -106,33 +118,39 @@ export function AvanceModal({ tarea, onCerrar }: { tarea: Tarea; onCerrar: () =>
         )}
 
         {haySaldo && (
-          <button
-            type="button"
-            role="checkbox"
-            aria-checked={terminoSaldo}
-            onClick={() => {
-              setTerminoSaldo((v) => !v);
-              setError(null);
-            }}
-            className={cn(
-              "flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left transition",
-              terminoSaldo
-                ? "border-brand-500 bg-brand-50 text-brand-900"
-                : "border-slate-200 bg-white text-slate-700",
-            )}
-          >
-            <span
-              className={cn(
-                "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2",
-                terminoSaldo ? "border-brand-500 bg-brand-500 text-white" : "border-slate-300",
-              )}
-            >
-              {terminoSaldo && <Check size={18} strokeWidth={3} />}
-            </span>
-            <span className="text-base font-semibold">
-              Terminó la caja de saldo ({formatNumero(tarea.saldo)})
-            </span>
-          </button>
+          <div className="space-y-2">
+            <p className="text-sm font-semibold text-slate-700">Cajas de saldo terminadas</p>
+            {saldosPend.map((i) => {
+              const marcado = elegidos.includes(i);
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={marcado}
+                  onClick={() => alternar(i)}
+                  className={cn(
+                    "flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left transition",
+                    marcado
+                      ? "border-brand-500 bg-brand-50 text-brand-900"
+                      : "border-slate-200 bg-white text-slate-700",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2",
+                      marcado ? "border-brand-500 bg-brand-500 text-white" : "border-slate-300",
+                    )}
+                  >
+                    {marcado && <Check size={18} strokeWidth={3} />}
+                  </span>
+                  <span className="text-base font-semibold">
+                    Caja de saldo {formatNumero(tarea.saldos[i])}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         )}
 
         {error && <p className="text-sm font-medium text-red-600">{error}</p>}
@@ -155,7 +173,7 @@ export function AvanceModal({ tarea, onCerrar }: { tarea: Tarea; onCerrar: () =>
           bloque
           onClick={() => {
             setCajas(String(pendientes));
-            setTerminoSaldo(haySaldo);
+            setElegidos(saldosPend);
             setError(null);
           }}
         >

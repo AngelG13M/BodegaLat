@@ -5,6 +5,7 @@
 import type { Avance, CantidadConTotales, Despacho, RangoDias } from "@/types";
 import { diaCompacto, formatDia } from "./dates";
 import { tipoLabel } from "./constants";
+import { sumaSaldos, textoSaldos } from "./cajas";
 
 type Celda = string | number;
 
@@ -78,12 +79,26 @@ function nombreArchivo(modulo: "Produccion" | "Despacho", { desde, hasta }: Rang
   return `BodegaLat_${modulo}_${diaCompacto(desde)}-${diaCompacto(hasta)}.xlsx`;
 }
 
-const COLUMNAS_CANTIDAD = ["Unid. por caja", "Cajas", "Saldo", "Total cajas", "Total unidades"];
-/** Índices (dentro de la fila) de Cajas, Total cajas y Total unidades. */
-const SUMAS = [5, 7, 8];
+const COLUMNAS_CANTIDAD = [
+  "Unid. por caja",
+  "Cajas",
+  "Saldos",
+  "Total saldo",
+  "Total cajas",
+  "Total unidades",
+];
+/** Índices (dentro de la fila) de Cajas, Total saldo, Total cajas y Total unidades. */
+const SUMAS = [5, 7, 8, 9];
 
 function columnasCantidad(c: CantidadConTotales): Celda[] {
-  return [c.unidadesPorCaja, c.cajas, c.saldo, c.totalCajas, c.totalUnidades];
+  return [
+    c.unidadesPorCaja,
+    c.cajas,
+    textoSaldos(c.saldos),
+    sumaSaldos(c.saldos),
+    c.totalCajas,
+    c.totalUnidades,
+  ];
 }
 
 export function exportarProduccion(avances: Avance[], rango: RangoDias) {
@@ -99,7 +114,7 @@ export function exportarProduccion(avances: Avance[], rango: RangoDias) {
       a.responsable,
     ]),
     colsSuma: SUMAS,
-    anchos: [12, 17, 26, 14, 14, 8, 8, 12, 15, 22],
+    anchos: [12, 17, 26, 14, 14, 8, 16, 12, 12, 15, 22],
     archivo: nombreArchivo("Produccion", rango),
   });
 }
@@ -116,7 +131,7 @@ export function exportarDespacho(despachos: Despacho[], rango: RangoDias) {
       ...columnasCantidad(d),
     ]),
     colsSuma: SUMAS,
-    anchos: [12, 17, 26, 14, 14, 8, 8, 12, 15],
+    anchos: [12, 17, 26, 14, 14, 8, 16, 12, 12, 15],
     archivo: nombreArchivo("Despacho", rango),
   });
 }

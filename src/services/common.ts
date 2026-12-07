@@ -17,19 +17,31 @@ export function num(valor: unknown): number {
 export type Snap = QueryDocumentSnapshot<DocumentData>;
 
 /**
+ * Lee los saldos de un documento. Admite el formato anterior con un solo
+ * "saldo" numérico: saldos = [saldo] si es > 0, o [] si es 0.
+ */
+export function leerSaldos(d: DocumentData): number[] {
+  if (Array.isArray(d.saldos)) {
+    return d.saldos.filter((n: unknown): n is number => typeof n === "number" && n > 0);
+  }
+  const saldo = num(d.saldo);
+  return saldo > 0 ? [saldo] : [];
+}
+
+/**
  * Lee la cantidad en cajas de un avance o despacho.
- * Registros antiguos (solo "cantidad"): unidadesPorCaja = cantidad, cajas = 1, saldo = 0.
+ * Registros con solo "cantidad": unidadesPorCaja = cantidad, cajas = 1, sin saldos.
  */
 export function leerCantidadDoc(d: DocumentData): CantidadConTotales & { legado: boolean } {
   if (typeof d.unidadesPorCaja !== "number") {
     const cantidad = num(d.cantidad);
-    return { ...conTotales({ unidadesPorCaja: cantidad, cajas: 1, saldo: 0 }), legado: true };
+    return { ...conTotales({ unidadesPorCaja: cantidad, cajas: 1, saldos: [] }), legado: true };
   }
   return {
     ...conTotales({
       unidadesPorCaja: num(d.unidadesPorCaja),
       cajas: num(d.cajas),
-      saldo: num(d.saldo),
+      saldos: leerSaldos(d),
     }),
     legado: false,
   };

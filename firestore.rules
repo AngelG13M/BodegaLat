@@ -24,37 +24,51 @@ service cloud.firestore {
       return v is int && v >= min && v <= max;
     }
 
-    // unidadesPorCaja > 0, cajas >= 0, saldo >= 0 (una caja incompleta: menor que
-    // unidadesPorCaja) y al menos 1 caja o un saldo.
+    // Saldo i (si existe): entero > 0 y menor que las unidades por caja
+    // (cada saldo es una caja incompleta).
+    function saldoOk(l, i, upc) {
+      return l.size() <= i || (l[i] is int && l[i] > 0 && l[i] < upc);
+    }
+
+    // saldos: lista de hasta 50 enteros > 0. Las reglas no tienen bucles,
+    // por eso se revisa cada posición.
+    function saldosValidos(l, upc) {
+      return l is list && l.size() <= 50
+        && saldoOk(l, 0, upc) && saldoOk(l, 1, upc) && saldoOk(l, 2, upc) && saldoOk(l, 3, upc)
+        && saldoOk(l, 4, upc) && saldoOk(l, 5, upc) && saldoOk(l, 6, upc) && saldoOk(l, 7, upc)
+        && saldoOk(l, 8, upc) && saldoOk(l, 9, upc) && saldoOk(l, 10, upc) && saldoOk(l, 11, upc)
+        && saldoOk(l, 12, upc) && saldoOk(l, 13, upc) && saldoOk(l, 14, upc) && saldoOk(l, 15, upc)
+        && saldoOk(l, 16, upc) && saldoOk(l, 17, upc) && saldoOk(l, 18, upc) && saldoOk(l, 19, upc)
+        && saldoOk(l, 20, upc) && saldoOk(l, 21, upc) && saldoOk(l, 22, upc) && saldoOk(l, 23, upc)
+        && saldoOk(l, 24, upc) && saldoOk(l, 25, upc) && saldoOk(l, 26, upc) && saldoOk(l, 27, upc)
+        && saldoOk(l, 28, upc) && saldoOk(l, 29, upc) && saldoOk(l, 30, upc) && saldoOk(l, 31, upc)
+        && saldoOk(l, 32, upc) && saldoOk(l, 33, upc) && saldoOk(l, 34, upc) && saldoOk(l, 35, upc)
+        && saldoOk(l, 36, upc) && saldoOk(l, 37, upc) && saldoOk(l, 38, upc) && saldoOk(l, 39, upc)
+        && saldoOk(l, 40, upc) && saldoOk(l, 41, upc) && saldoOk(l, 42, upc) && saldoOk(l, 43, upc)
+        && saldoOk(l, 44, upc) && saldoOk(l, 45, upc) && saldoOk(l, 46, upc) && saldoOk(l, 47, upc)
+        && saldoOk(l, 48, upc) && saldoOk(l, 49, upc);
+    }
+
+    // unidadesPorCaja > 0, cajas >= 0, saldos válidos y al menos 1 caja o 1 saldo.
     function cantidadCajas(d) {
       return enteroEntre(d.unidadesPorCaja, 1, 100000)
         && enteroEntre(d.cajas, 0, 10000)
-        && enteroEntre(d.saldo, 0, 99999)
-        && d.saldo < d.unidadesPorCaja
-        && (d.cajas > 0 || d.saldo > 0);
+        && saldosValidos(d.saldos, d.unidadesPorCaja)
+        && (d.cajas > 0 || d.saldos.size() > 0);
     }
 
     // Totales coherentes:
-    //   totalCajas = cajas + (saldo > 0 ? 1 : 0)
-    //   totalUnidades = unidadesPorCaja * cajas + saldo
+    //   totalCajas = cajas + saldos.size()
+    //   totalUnidades = unidadesPorCaja * cajas + suma(saldos)
+    // La suma exacta no se puede calcular en reglas: se acota entre el mínimo
+    // (cada saldo >= 1) y el máximo (cada saldo <= unidadesPorCaja - 1).
     function totalesCajas(d) {
       return d.totalCajas is int
         && d.totalUnidades is int
-        && ((d.saldo == 0 && d.totalCajas == d.cajas)
-            || (d.saldo > 0 && d.totalCajas == d.cajas + 1))
-        && d.totalUnidades == d.unidadesPorCaja * d.cajas + d.saldo;
-    }
-
-    function tipoValido(t) {
-      return t in ['frasco_original', 'frasco_muestra', 'sachet_original', 'sachet_muestra'];
-    }
-
-    function tipoDespacho(t) {
-      return t in ['frasco_original', 'sachet_original'];
-    }
-
-    function dia(v) {
-      return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+        && d.totalCajas == d.cajas + d.saldos.size()
+        && d.totalUnidades >= d.unidadesPorCaja * d.cajas + d.saldos.size()
+        && d.totalUnidades <= d.unidadesPorCaja * d.cajas
+                              + d.saldos.size() * (d.unidadesPorCaja - 1);
     }
 
     // ---------- Configuración (PIN) ----------
@@ -94,8 +108,8 @@ service cloud.firestore {
       allow read, delete: if conSesion();
       allow create, update: if conSesion()
         && datos().keys().hasOnly([
-             'tipo', 'producto', 'lote', 'unidadesPorCaja', 'cajas', 'saldo',
-             'cajasHechas', 'saldoHecho', 'responsable', 'estado',
+             'tipo', 'producto', 'lote', 'unidadesPorCaja', 'cajas', 'saldos',
+             'cajasHechas', 'saldosHechos', 'responsable', 'estado',
              'creadaEn', 'actualizadaEn'])
         && tipoValido(datos().tipo)
         && texto(datos().producto, 1, 80)
@@ -104,7 +118,8 @@ service cloud.firestore {
         && datos().cajasHechas is int
         && datos().cajasHechas >= 0
         && datos().cajasHechas <= datos().cajas
-        && datos().saldoHecho is bool
+        && datos().saldosHechos is list
+        && datos().saldosHechos.size() == datos().saldos.size()
         && texto(datos().responsable, 1, 80)
         && datos().estado in ['pendiente', 'finalizada']
         && datos().creadaEn is timestamp
@@ -116,7 +131,7 @@ service cloud.firestore {
       allow read, delete: if conSesion();
       allow create: if conSesion()
         && datos().keys().hasOnly([
-             'tareaId', 'tipo', 'producto', 'lote', 'unidadesPorCaja', 'cajas', 'saldo',
+             'tareaId', 'tipo', 'producto', 'lote', 'unidadesPorCaja', 'cajas', 'saldos',
              'totalCajas', 'totalUnidades', 'responsable', 'fecha', 'dia'])
         && texto(datos().tareaId, 1, 100)
         && tipoValido(datos().tipo)
@@ -136,7 +151,7 @@ service cloud.firestore {
       allow read, delete: if conSesion();
       allow create, update: if conSesion()
         && datos().keys().hasOnly([
-             'tipo', 'producto', 'lote', 'unidadesPorCaja', 'cajas', 'saldo',
+             'tipo', 'producto', 'lote', 'unidadesPorCaja', 'cajas', 'saldos',
              'totalCajas', 'totalUnidades', 'fecha', 'dia'])
         && tipoDespacho(datos().tipo)
         && texto(datos().producto, 1, 80)
