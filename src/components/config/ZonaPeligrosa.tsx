@@ -28,16 +28,16 @@ type Paso = "aviso" | "confirmar" | "borrando";
 export function ZonaPeligrosa() {
   const [abierto, setAbierto] = useState(false);
   return (
-    <Card className="border-2 border-red-200 p-4">
-      <h2 className="mb-1 flex items-center gap-2 text-lg font-bold text-red-700">
-        <AlertTriangle size={20} /> Zona peligrosa
+    <Card className="border-2 border-red-200 p-3">
+      <h2 className="mb-1 flex items-center gap-2 text-base font-bold text-red-700">
+        <AlertTriangle size={17} /> Zona peligrosa
       </h2>
-      <p className="mb-4 text-sm text-slate-600">
+      <p className="mb-2 text-sm text-slate-600">
         Borra todas las tareas, la producción finalizada y los despachos. Productos, responsables
         y PIN se conservan. <strong>No se puede deshacer.</strong>
       </p>
       <Button variante="peligro" bloque tamano="lg" onClick={() => setAbierto(true)}>
-        <Trash2 size={20} /> Limpiar base de datos
+        <Trash2 size={17} /> Limpiar base de datos
       </Button>
       {abierto && <DialogoLimpiar onCerrar={() => setAbierto(false)} />}
     </Card>
@@ -92,7 +92,7 @@ function DialogoLimpiar({ onCerrar }: { onCerrar: () => void }) {
 
   const pie =
     paso === "aviso" ? (
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2">
         <Button variante="secundario" onClick={onCerrar}>
           Cancelar
         </Button>
@@ -101,7 +101,7 @@ function DialogoLimpiar({ onCerrar }: { onCerrar: () => void }) {
         </Button>
       </div>
     ) : paso === "confirmar" ? (
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2">
         <Button variante="secundario" onClick={onCerrar}>
           Cancelar
         </Button>
@@ -120,9 +120,9 @@ function DialogoLimpiar({ onCerrar }: { onCerrar: () => void }) {
       pie={pie}
     >
       {paso === "aviso" && (
-        <div className="space-y-4">
-          <div className="flex gap-3 rounded-2xl bg-red-50 p-4 text-red-800">
-            <AlertTriangle className="mt-0.5 shrink-0" size={22} />
+        <div className="space-y-3">
+          <div className="flex gap-2 rounded-xl bg-red-50 p-3 text-red-800">
+            <AlertTriangle className="mt-0.5 shrink-0" size={18} />
             <p>
               Esta acción <strong>borra para siempre</strong> los siguientes registros. No se puede
               deshacer.
@@ -166,14 +166,14 @@ function DialogoLimpiar({ onCerrar }: { onCerrar: () => void }) {
             </ul>
           </div>
 
-          <div className="rounded-2xl bg-brand-50 p-4 text-brand-900">
+          <div className="rounded-xl bg-brand-50 p-3 text-brand-900">
             <p className="font-semibold">💡 Antes de borrar, descarga tus Excel</p>
             <p className="mt-1 text-sm">
               Guarda una copia de la producción y los despachos desde Reportes.
             </p>
             <Link
               href="/reportes"
-              className="mt-3 inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-brand-700 shadow-soft hover:bg-brand-100"
+              className="mt-3 inline-flex h-8 items-center gap-2 rounded-xl bg-white px-3 text-sm font-semibold text-brand-700 shadow-soft hover:bg-brand-100"
             >
               <FileSpreadsheet size={18} /> Ir a Reportes
             </Link>
@@ -183,7 +183,7 @@ function DialogoLimpiar({ onCerrar }: { onCerrar: () => void }) {
 
       {paso === "confirmar" && (
         <form
-          className="space-y-4"
+          className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault();
             if (listoParaBorrar) borrar();
@@ -211,7 +211,7 @@ function DialogoLimpiar({ onCerrar }: { onCerrar: () => void }) {
                 setPin(e.target.value.replace(/\D/g, ""));
                 setErrorPin(null);
               }}
-              className="text-center text-2xl tracking-[0.6em]"
+              className="text-center text-lg tracking-[0.6em]"
               placeholder="••••"
             />
           </Campo>
@@ -224,7 +224,7 @@ function DialogoLimpiar({ onCerrar }: { onCerrar: () => void }) {
               spellCheck={false}
               onChange={(e) => setPalabra(e.target.value.toUpperCase())}
               placeholder={PALABRA}
-              className="text-center text-lg font-bold tracking-widest"
+              className="text-center text-base font-bold tracking-widest"
             />
           </Campo>
           <button type="submit" hidden aria-hidden />
@@ -232,9 +232,9 @@ function DialogoLimpiar({ onCerrar }: { onCerrar: () => void }) {
       )}
 
       {paso === "borrando" && (
-        <div className="space-y-4 py-4 text-center">
-          <Loader2 className="mx-auto animate-spin text-red-500" size={40} />
-          <p className="text-lg font-bold text-slate-800">Borrando…</p>
+        <div className="space-y-3 py-4 text-center">
+          <Loader2 className="mx-auto animate-spin text-red-500" size={30} />
+          <p className="text-base font-bold text-slate-800">Borrando…</p>
           {progreso && (
             <>
               <div className="h-3 overflow-hidden rounded-full bg-red-50">

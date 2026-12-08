@@ -23,6 +23,33 @@ const fmtHora = new Intl.DateTimeFormat("es-PE", {
   hour12: true,
 });
 
+const fmtFechaHora = new Intl.DateTimeFormat("es-PE", {
+  timeZone: TZ,
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+function partesFechaHora(fecha: Date) {
+  const p = Object.fromEntries(fmtFechaHora.formatToParts(fecha).map((x) => [x.type, x.value]));
+  return { d: p.day, m: p.month, a: p.year, h: p.hour, min: p.minute };
+}
+
+/** "07/12 20:59" (hora de Lima, 24 h). */
+export function formatFechaHoraCorta(fecha: Date): string {
+  const { d, m, h, min } = partesFechaHora(fecha);
+  return `${d}/${m} ${h}:${min}`;
+}
+
+/** "07/12/2026 20:59" (hora de Lima, 24 h). */
+export function formatFechaHora(fecha: Date): string {
+  const { d, m, a, h, min } = partesFechaHora(fecha);
+  return `${d}/${m}/${a} ${h}:${min}`;
+}
+
 const fmtDiaSemana = new Intl.DateTimeFormat("es-PE", {
   timeZone: "UTC",
   weekday: "long",

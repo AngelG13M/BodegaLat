@@ -5,6 +5,8 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    /* Letra base de 14px: toda la interfaz (rem) queda más compacta. */
+    font-size: 14px;
   }
   body {
     @apply bg-[#F5FAFF] text-slate-800 antialiased;
@@ -24,16 +26,17 @@
 
 @layer components {
   .input {
-    @apply block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-800
+    /* 16px en celular para que iOS no haga zoom al escribir; 14px en pantallas grandes. */
+    @apply block w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[16px] text-slate-800 sm:text-sm
       shadow-sm outline-none transition placeholder:text-slate-400
-      focus:border-brand-400 focus:ring-4 focus:ring-brand-100
+      focus:border-brand-400 focus:ring-2 focus:ring-brand-100
       disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400;
   }
   .input-error {
     @apply border-red-400 focus:border-red-400 focus:ring-red-100;
   }
   .card {
-    @apply rounded-2xl border border-brand-100/70 bg-white shadow-soft;
+    @apply rounded-xl border border-brand-100/70 bg-white shadow-soft;
   }
 }
 

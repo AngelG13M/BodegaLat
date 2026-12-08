@@ -44,7 +44,7 @@ export function SelectorCajas({
   if (hayOtro) opciones.push({ valor: OTRO, label: "Otro número…" });
 
   return (
-    <div className={modoOtro ? "grid grid-cols-2 gap-2" : undefined}>
+    <div className={modoOtro ? "space-y-1.5" : undefined}>
       <Desplegable
         id={id}
         valor={modoOtro ? OTRO : valor}

@@ -2,8 +2,8 @@
  * Exportación a Excel en el navegador (SheetJS con estilos: xlsx-js-style).
  * Encabezados en negrita, fila de total y nombre de archivo con el rango.
  */
-import type { Avance, CantidadConTotales, Despacho, RangoDias } from "@/types";
-import { diaCompacto, formatDia } from "./dates";
+import type { Avance, CantidadConTotales, Despacho, Inventario, RangoDias } from "@/types";
+import { diaCompacto, formatDia, formatFechaHora } from "./dates";
 import { tipoLabel } from "./constants";
 import { sumaSaldos, textoSaldos } from "./cajas";
 
@@ -101,10 +101,16 @@ function columnasCantidad(c: CantidadConTotales): Celda[] {
   ];
 }
 
+/** "Sí - 07/12/2026 20:59" o "No". */
+function columnaInventario(i: Inventario): string {
+  if (!i.subidoInventario) return "No";
+  return i.subidoInventarioFecha ? `Sí - ${formatFechaHora(i.subidoInventarioFecha)}` : "Sí";
+}
+
 export function exportarProduccion(avances: Avance[], rango: RangoDias) {
   return generarExcel({
     hoja: "Producción",
-    encabezados: ["Fecha", "Tipo", "Producto", "Lote", ...COLUMNAS_CANTIDAD, "Responsable"],
+    encabezados: ["Fecha", "Tipo", "Producto", "Lote", ...COLUMNAS_CANTIDAD, "Responsable", "Subido a inventario"],
     filas: avances.map((a) => [
       formatDia(a.dia),
       tipoLabel(a.tipo),
@@ -112,9 +118,10 @@ export function exportarProduccion(avances: Avance[], rango: RangoDias) {
       a.lote,
       ...columnasCantidad(a),
       a.responsable,
+      columnaInventario(a),
     ]),
     colsSuma: SUMAS,
-    anchos: [12, 17, 26, 14, 14, 8, 16, 12, 12, 15, 22],
+    anchos: [12, 17, 26, 14, 14, 8, 16, 12, 12, 15, 22, 24],
     archivo: nombreArchivo("Produccion", rango),
   });
 }
@@ -122,16 +129,17 @@ export function exportarProduccion(avances: Avance[], rango: RangoDias) {
 export function exportarDespacho(despachos: Despacho[], rango: RangoDias) {
   return generarExcel({
     hoja: "Despacho",
-    encabezados: ["Fecha", "Tipo", "Producto", "Lote", ...COLUMNAS_CANTIDAD],
+    encabezados: ["Fecha", "Tipo", "Producto", "Lote", ...COLUMNAS_CANTIDAD, "Subido a inventario"],
     filas: despachos.map((d) => [
       formatDia(d.dia),
       tipoLabel(d.tipo),
       d.producto,
       d.lote,
       ...columnasCantidad(d),
+      columnaInventario(d),
     ]),
     colsSuma: SUMAS,
-    anchos: [12, 17, 26, 14, 14, 8, 16, 12, 12, 15],
+    anchos: [12, 17, 26, 14, 14, 8, 16, 12, 12, 15, 24],
     archivo: nombreArchivo("Despacho", rango),
   });
 }

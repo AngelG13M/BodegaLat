@@ -43,10 +43,10 @@ export function EditorNombre({
         disabled={guardando}
       />
       <IconButton label="Guardar" type="submit" disabled={guardando} className="text-emerald-600">
-        <Check size={20} />
+        <Check size={17} />
       </IconButton>
       <IconButton label="Cancelar" onClick={onCancelar}>
-        <X size={20} />
+        <X size={17} />
       </IconButton>
     </form>
   );

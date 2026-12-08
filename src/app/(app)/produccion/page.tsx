@@ -23,12 +23,10 @@ export default function ProduccionPage() {
   const { data: pendientes } = usePendientes();
 
   return (
-    <div className="space-y-4">
-      <Button tamano="lg" bloque onClick={() => setNueva(true)}>
-        <Plus size={24} /> Nueva tarea
-      </Button>
-
-      <Pestanas<Pestana>
+    <div className="space-y-2.5">
+      <div className="flex items-center gap-2">
+        <div className="flex-1">
+          <Pestanas<Pestana>
         valor={pestana}
         onCambio={setPestana}
         opciones={[
@@ -38,7 +36,7 @@ export default function ProduccionPage() {
               <>
                 Pendientes
                 {pendientes && pendientes.length > 0 && (
-                  <span className="rounded-full bg-brand-500 px-2 py-0.5 text-xs font-bold text-white">
+                  <span className="rounded-full bg-brand-500 px-1.5 text-[11px] font-bold leading-4 text-white">
                     {pendientes.length}
                   </span>
                 )}
@@ -47,7 +45,13 @@ export default function ProduccionPage() {
           },
           { valor: "finalizados", label: "Finalizados" },
         ]}
-      />
+          />
+        </div>
+        <Button onClick={() => setNueva(true)} className="shrink-0" aria-label="Nueva tarea">
+          <Plus size={17} /> <span className="hidden min-[380px]:inline">Nueva</span>
+          <span className="hidden sm:inline">tarea</span>
+        </Button>
+      </div>
 
       <FiltrosProduccion filtros={filtros} onCambio={setFiltros} />
 

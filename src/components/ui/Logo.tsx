@@ -7,15 +7,15 @@ export function Logo({ grande = false, className }: { grande?: boolean; classNam
       <span
         className={cn(
           "flex items-center justify-center bg-brand-500 text-white shadow-md shadow-brand-500/30",
-          grande ? "h-16 w-16 rounded-2xl" : "h-9 w-9 rounded-xl",
+          grande ? "h-16 w-16 rounded-2xl" : "h-7 w-7 rounded-lg",
         )}
       >
-        <Package size={grande ? 34 : 20} strokeWidth={2.2} />
+        <Package size={grande ? 34 : 16} strokeWidth={2.2} />
       </span>
       <span
         className={cn(
           "font-extrabold tracking-tight text-slate-800",
-          grande ? "text-4xl" : "text-xl",
+          grande ? "text-4xl" : "text-lg",
         )}
       >
         Bodega<span className="text-brand-500">Lat</span>

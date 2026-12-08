@@ -76,16 +76,16 @@ export function ResponsablesManager() {
   };
 
   return (
-    <Card className="p-4">
-      <h2 className="mb-1 flex items-center gap-2 text-lg font-bold">
-        <Users size={20} className="text-brand-500" /> Responsables
+    <Card className="p-3">
+      <h2 className="mb-1 flex items-center gap-2 text-base font-bold">
+        <Users size={17} className="text-brand-500" /> Responsables
       </h2>
-      <p className="mb-4 text-sm text-slate-500">
+      <p className="mb-2 text-sm text-slate-500">
         Los inactivos no aparecen al crear tareas, pero se conservan en el historial.
       </p>
 
       <form
-        className="mb-4 flex gap-2"
+        className="mb-2 flex gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           agregar();
@@ -99,18 +99,18 @@ export function ResponsablesManager() {
           aria-label="Nombre del nuevo responsable"
         />
         <Button type="submit" cargando={guardando} className="shrink-0">
-          <Plus size={20} /> Agregar
+          <Plus size={17} /> Agregar
         </Button>
       </form>
 
       {responsables.length === 0 ? (
-        <p className="rounded-xl bg-brand-50 px-4 py-6 text-center text-slate-600">
+        <p className="rounded-xl bg-brand-50 px-3 py-6 text-center text-slate-600">
           Aún no hay responsables. Agrega el primero 👆
         </p>
       ) : (
-        <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-100">
+        <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100">
           {responsables.map((r) => (
-            <li key={r.id} className="flex min-h-[60px] items-center gap-2 px-3 py-2">
+            <li key={r.id} className="flex min-h-[44px] items-center gap-2 px-3 py-2">
               {editandoId === r.id ? (
                 <EditorNombre
                   inicial={r.nombre}

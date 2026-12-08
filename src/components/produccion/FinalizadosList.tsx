@@ -13,11 +13,14 @@ import { anularAvance } from "@/services/produccion";
 import { atajosRango, describirRango, formatHora } from "@/lib/dates";
 import { agruparPorDia, formatNumero, mensajeError } from "@/lib/utils";
 import { desglose, textoCajas } from "@/lib/cajas";
+import { CheckInventario, FiltroInventario } from "@/components/common/Inventario";
+import { filtrarInventario, type FiltroInventario as FiltroInv } from "@/services/inventario";
 import type { Avance, RangoDias } from "@/types";
 import { aplicarFiltros, type Filtros } from "./FiltrosProduccion";
 
 export function FinalizadosList({ filtros }: { filtros: Filtros }) {
   const [rango, setRango] = useState<RangoDias>(() => atajosRango.ultimosDias(7));
+  const [filtroInv, setFiltroInv] = useState<FiltroInv>("todos");
   const { data, cargando, error } = useAvances(rango);
   const confirmar = useConfirmar();
 
@@ -45,14 +48,18 @@ export function FinalizadosList({ filtros }: { filtros: Filtros }) {
     }
   };
 
-  const avances = data ? aplicarFiltros(data, filtros) : [];
-  const grupos = agruparPorDia(avances);
+  const filtrados = data ? aplicarFiltros(data, filtros) : [];
+  const pendientesInv = data ? filtrados.filter((a) => !a.subidoInventario).length : null;
+  const grupos = agruparPorDia(filtrarInventario(filtrados, filtroInv));
   const cajasPeriodo = grupos.reduce((s, g) => s + g.cajas, 0);
   const unidadesPeriodo = grupos.reduce((s, g) => s + g.unidades, 0);
 
   return (
-    <div className="space-y-4">
-      <SelectorDias rango={rango} onCambio={setRango} />
+    <div className="space-y-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <SelectorDias rango={rango} onCambio={setRango} />
+        <FiltroInventario valor={filtroInv} onCambio={setFiltroInv} pendientes={pendientesInv} />
+      </div>
 
       {error ? (
         <AvisoError mensaje={error} />
@@ -62,12 +69,16 @@ export function FinalizadosList({ filtros }: { filtros: Filtros }) {
         <EstadoVacio
           emoji="📦"
           titulo="Sin registros finalizados"
-          texto={`No hay producción registrada para ${describirRango(rango)}.`}
+          texto={
+            filtroInv === "todos"
+              ? `No hay producción registrada para ${describirRango(rango)}.`
+              : "Ningún registro coincide con el filtro de inventario."
+          }
         />
       ) : (
         <>
-          <p className="text-sm text-slate-500">
-            {describirRango(rango)} · Total del periodo:{" "}
+          <p className="text-xs text-slate-500">
+            {describirRango(rango)} · Total:{" "}
             <strong className="text-slate-700">
               {textoCajas(cajasPeriodo)} · {formatNumero(unidadesPeriodo)} unidades
             </strong>
@@ -75,36 +86,37 @@ export function FinalizadosList({ filtros }: { filtros: Filtros }) {
           {grupos.map((g) => (
             <GrupoDia key={g.dia} dia={g.dia} cajas={g.cajas} unidades={g.unidades}>
               {g.items.map((a) => (
-                <div key={a.id} className="flex items-center gap-3 px-4 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-base font-bold text-slate-800">{a.producto}</p>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
+                <div key={a.id} className="flex items-start gap-2 px-3 py-2">
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="truncate text-sm font-bold text-slate-800">{a.producto}</p>
+                      <p className="shrink-0 text-sm font-extrabold text-brand-700">
+                        {formatNumero(a.totalUnidades)} <span className="text-xs font-bold">unid.</span>
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500">
                       <TipoBadge tipo={a.tipo} />
+                      <span className="font-semibold text-slate-600">
+                        {desglose(a)} · {textoCajas(a.totalCajas)}
+                      </span>
                       {a.lote && (
                         <span className="inline-flex items-center gap-1">
-                          <Tag size={13} /> {a.lote}
+                          <Tag size={12} /> {a.lote}
                         </span>
                       )}
                       <span className="inline-flex items-center gap-1">
-                        <User size={13} /> {a.responsable}
+                        <User size={12} /> {a.responsable}
                       </span>
                       {a.fecha && (
                         <span className="inline-flex items-center gap-1">
-                          <Clock size={13} /> {formatHora(a.fecha)}
+                          <Clock size={12} /> {formatHora(a.fecha)}
                         </span>
                       )}
                     </div>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <p className="text-lg font-extrabold leading-tight text-brand-700">
-                      {formatNumero(a.totalUnidades)} <span className="text-sm font-bold">unid.</span>
-                    </p>
-                    <p className="text-xs font-semibold text-slate-500">
-                      {desglose(a)} · {textoCajas(a.totalCajas)}
-                    </p>
+                    <CheckInventario coleccion="avances" id={a.id} item={a} />
                   </div>
                   <IconButton label="Anular registro" tono="peligro" onClick={() => anular(a)}>
-                    <Undo2 size={18} />
+                    <Undo2 size={16} />
                   </IconButton>
                 </div>
               ))}

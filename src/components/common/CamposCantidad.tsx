@@ -58,7 +58,8 @@ export function CamposCantidad({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-2">
       <Campo
         label={`${numero}. Unidades por caja`}
         htmlFor={`${idBase}-upc`}
@@ -87,6 +88,8 @@ export function CamposCantidad({
         />
       </Campo>
 
+      </div>
+
       <div className="space-y-2">
         <p className="text-sm font-semibold text-slate-700">
           {numero + 2}. Saldos
@@ -114,7 +117,7 @@ export function CamposCantidad({
                     tono="peligro"
                     onClick={() => quitarSaldo(i)}
                   >
-                    <X size={20} />
+                    <X size={17} />
                   </IconButton>
                 </div>
                 {error && <p className="mt-1 pl-[5.5rem] text-sm font-medium text-red-600">{error}</p>}
@@ -125,7 +128,7 @@ export function CamposCantidad({
 
         {valor.saldos.length < MAX_SALDOS && (
           <Button type="button" variante="secundario" bloque onClick={agregarSaldo}>
-            <Plus size={20} /> Agregar saldo
+            <Plus size={17} /> Agregar saldo
           </Button>
         )}
       </div>
@@ -133,7 +136,7 @@ export function CamposCantidad({
       <div
         aria-live="polite"
         className={cn(
-          "flex items-center gap-3 rounded-2xl px-4 py-3",
+          "flex items-center gap-2 rounded-xl px-3 py-2",
           errores.general
             ? "bg-red-50 text-red-700"
             : hayCantidad
@@ -141,8 +144,8 @@ export function CamposCantidad({
               : "bg-slate-50 text-slate-500",
         )}
       >
-        <Package size={22} className="shrink-0" />
-        <p className="text-[15px] font-semibold">
+        <Package size={18} className="shrink-0" />
+        <p className="text-sm font-semibold">
           {errores.general ??
             (hayCantidad && c ? resumenCantidad(c) : "Completa unidades por caja y cajas.")}
         </p>

@@ -23,9 +23,9 @@ const variantes: Record<Variante, string> = {
 };
 
 const tamanos: Record<Tamano, string> = {
-  sm: "h-10 px-3 text-sm gap-1.5 rounded-xl",
-  md: "h-12 px-4 text-base gap-2 rounded-xl",
-  lg: "h-14 px-6 text-lg gap-2.5 rounded-2xl",
+  sm: "h-8 px-2.5 text-xs gap-1 rounded-md",
+  md: "h-9 px-3 text-sm gap-1.5 rounded-lg",
+  lg: "h-10 px-4 text-sm gap-2 rounded-lg",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -38,7 +38,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || cargando}
       className={cn(
         "inline-flex select-none items-center justify-center font-semibold transition",
-        "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200",
         "disabled:cursor-not-allowed disabled:opacity-60",
         variantes[variante],
         tamanos[tamano],
@@ -47,7 +47,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       )}
       {...props}
     >
-      {cargando && <Loader2 className="animate-spin" size={18} />}
+      {cargando && <Loader2 className="animate-spin" size={15} />}
       {children}
     </button>
   );
@@ -66,8 +66,8 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cn(
-        "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition",
-        "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200",
+        "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200",
         tono === "peligro"
           ? "text-slate-400 hover:bg-red-50 hover:text-red-600"
           : "text-slate-500 hover:bg-brand-50 hover:text-brand-700",

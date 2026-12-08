@@ -59,8 +59,16 @@ export interface Tarea extends Cantidad {
   legado: boolean;
 }
 
+/** Marca "Subido a inventario" de un registro finalizado o un despacho. */
+export interface Inventario {
+  /** Registros antiguos sin el campo cuentan como pendientes (false). */
+  subidoInventario: boolean;
+  subidoInventarioFecha: Date | null;
+  subidoInventarioPor: string;
+}
+
 /** Registro FINALIZADO de producción: base del reporte de producción. */
-export interface Avance extends CantidadConTotales {
+export interface Avance extends CantidadConTotales, Inventario {
   id: string;
   tareaId: string;
   tipo: Tipo;
@@ -73,7 +81,7 @@ export interface Avance extends CantidadConTotales {
   legado: boolean;
 }
 
-export interface Despacho extends CantidadConTotales {
+export interface Despacho extends CantidadConTotales, Inventario {
   id: string;
   tipo: TipoDespacho;
   producto: string;

@@ -16,7 +16,7 @@ import { db } from "@/lib/firebase";
 import { diaLima } from "@/lib/dates";
 import { conTotales } from "@/lib/cajas";
 import type { Despacho, DespachoInput, RangoDias } from "@/types";
-import { aFecha, leerCantidadDoc, porFechaAsc, porFechaDesc, txt, type Snap } from "./common";
+import { aFecha, leerCantidadDoc, leerInventario, porFechaAsc, porFechaDesc, txt, type Snap } from "./common";
 
 const colDespachos = () => collection(db(), "despachos");
 
@@ -30,6 +30,7 @@ function aDespacho(s: Snap): Despacho {
     fecha: aFecha(d.fecha),
     dia: txt(d.dia),
     ...leerCantidadDoc(d),
+    ...leerInventario(d),
   };
 }
 

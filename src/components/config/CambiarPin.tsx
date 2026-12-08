@@ -23,7 +23,7 @@ function CampoPin(props: { id: string; label: string; valor: string; onCambio: (
         maxLength={PIN_LENGTH}
         value={props.valor}
         onChange={(e) => props.onCambio(e.target.value.replace(/\D/g, ""))}
-        className="text-center text-2xl tracking-[0.6em]"
+        className="text-center text-lg tracking-[0.6em]"
         placeholder="••••"
       />
     </Campo>
@@ -58,19 +58,19 @@ export function CambiarPin() {
   };
 
   return (
-    <Card className="p-4">
-      <h2 className="mb-4 flex items-center gap-2 text-lg font-bold">
-        <KeyRound size={20} className="text-brand-500" /> Cambiar PIN
+    <Card className="p-3">
+      <h2 className="mb-2 flex items-center gap-2 text-base font-bold">
+        <KeyRound size={17} className="text-brand-500" /> Cambiar PIN
       </h2>
       <form
-        className="space-y-4"
+        className="space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
           guardar();
         }}
       >
         <CampoPin id="pin-actual" label="PIN actual" valor={actual} onCambio={setActual} />
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2">
           <CampoPin id="pin-nuevo" label="Nuevo PIN" valor={nuevo} onCambio={setNuevo} />
           <CampoPin id="pin-conf" label="Repetir nuevo" valor={confirmacion} onCambio={setConfirmacion} />
         </div>

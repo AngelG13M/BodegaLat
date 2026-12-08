@@ -79,7 +79,7 @@ export function PendientesList({ filtros }: { filtros: Filtros }) {
           <EstadoVacio emoji="🎉" titulo="No hay pendientes hoy" texto="Crea una nueva tarea cuando llegue trabajo." />
         )
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {tareas.map((t) => (
             <TareaCard
               key={t.id}

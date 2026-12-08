@@ -93,7 +93,7 @@ export function TareaForm({ tarea, onCerrar }: { tarea?: Tarea; onCerrar: () => 
       onCerrar={onCerrar}
       titulo={tarea ? "Editar tarea" : "Nueva tarea"}
       pie={
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2">
           <Button variante="secundario" onClick={onCerrar}>
             Cancelar
           </Button>
@@ -103,7 +103,8 @@ export function TareaForm({ tarea, onCerrar }: { tarea?: Tarea; onCerrar: () => 
         </div>
       }
     >
-      <div className="space-y-5">
+      <div className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2">
         <Campo label="1. Tipo" htmlFor="tipo" error={errores.tipo}>
           <TipoSelector
             id="tipo"
@@ -126,6 +127,8 @@ export function TareaForm({ tarea, onCerrar }: { tarea?: Tarea; onCerrar: () => 
             }}
           />
         </Campo>
+
+        </div>
 
         <Campo label="3. Lote" htmlFor="lote" opcional>
           <Input
@@ -154,7 +157,7 @@ export function TareaForm({ tarea, onCerrar }: { tarea?: Tarea; onCerrar: () => 
 
         <Campo label="7. Responsable" htmlFor="responsable" error={errores.responsable}>
           {opcionesResp.length === 0 ? (
-            <p className="rounded-xl bg-amber-50 px-4 py-3 text-amber-800">
+            <p className="rounded-xl bg-amber-50 px-3 py-2 text-amber-800">
               No hay responsables activos. Agrégalos en <strong>Configuración</strong>.
             </p>
           ) : (

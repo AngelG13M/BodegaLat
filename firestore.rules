@@ -19,6 +19,33 @@ service cloud.firestore {
       return v is string && v.size() >= min && v.size() <= max;
     }
 
+    function tipoValido(t) {
+      return t in ['frasco_original', 'frasco_muestra', 'sachet_original', 'sachet_muestra'];
+    }
+
+    function tipoDespacho(t) {
+      return t in ['frasco_original', 'sachet_original'];
+    }
+
+    function dia(v) {
+      return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    // ---- Subido a inventario (opcional; los registros antiguos no lo tienen) ----
+    function inventarioValido(d) {
+      return (!('subidoInventario' in d) || d.subidoInventario is bool)
+        && (!('subidoInventarioFecha' in d) || d.subidoInventarioFecha is timestamp)
+        && (!('subidoInventarioPor' in d) || texto(d.subidoInventarioPor, 0, 80));
+    }
+
+    // Actualización que SOLO cambia la marca de inventario (vale también para
+    // registros con formatos antiguos de cantidad).
+    function soloInventario() {
+      return datos().diff(resource.data).affectedKeys()
+               .hasOnly(['subidoInventario', 'subidoInventarioFecha', 'subidoInventarioPor'])
+        && inventarioValido(datos());
+    }
+
     // ---- Cantidades en cajas ----
     function enteroEntre(v, min, max) {
       return v is int && v >= min && v <= max;
@@ -110,7 +137,9 @@ service cloud.firestore {
         && datos().keys().hasOnly([
              'tipo', 'producto', 'lote', 'unidadesPorCaja', 'cajas', 'saldos',
              'cajasHechas', 'saldosHechos', 'responsable', 'estado',
-             'creadaEn', 'actualizadaEn'])
+             'creadaEn', 'actualizadaEn',
+             'subidoInventario', 'subidoInventarioFecha', 'subidoInventarioPor'])
+        && inventarioValido(datos())
         && tipoValido(datos().tipo)
         && texto(datos().producto, 1, 80)
         && texto(datos().lote, 0, 40)
@@ -142,8 +171,9 @@ service cloud.firestore {
         && texto(datos().responsable, 1, 80)
         && datos().fecha is timestamp
         && dia(datos().dia);
-      // Un avance no se edita: se anula (elimina) y se registra de nuevo.
-      allow update: if false;
+      // Un avance no se edita (se anula y se registra de nuevo); solo se puede
+      // marcar o desmarcar "Subido a inventario".
+      allow update: if conSesion() && soloInventario();
     }
 
     // ---------- Despachos (en cajas) ----------
@@ -152,7 +182,9 @@ service cloud.firestore {
       allow create, update: if conSesion()
         && datos().keys().hasOnly([
              'tipo', 'producto', 'lote', 'unidadesPorCaja', 'cajas', 'saldos',
-             'totalCajas', 'totalUnidades', 'fecha', 'dia'])
+             'totalCajas', 'totalUnidades', 'fecha', 'dia',
+             'subidoInventario', 'subidoInventarioFecha', 'subidoInventarioPor'])
+        && inventarioValido(datos())
         && tipoDespacho(datos().tipo)
         && texto(datos().producto, 1, 80)
         && texto(datos().lote, 0, 40)
@@ -160,6 +192,7 @@ service cloud.firestore {
         && totalesCajas(datos())
         && datos().fecha is timestamp
         && dia(datos().dia);
+      allow update: if conSesion() && soloInventario();
     }
 
     // Todo lo demás, bloqueado.

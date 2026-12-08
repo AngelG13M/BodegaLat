@@ -16,10 +16,10 @@ export function GrupoDia({
   children: ReactNode;
 }) {
   return (
-    <section className="space-y-2">
-      <header className="sticky top-16 z-10 flex items-center justify-between rounded-xl bg-[#F5FAFF]/95 px-1 py-2 backdrop-blur">
-        <h3 className="text-base font-bold text-slate-700">{etiquetaDia(dia)}</h3>
-        <span className="rounded-full bg-brand-500 px-3 py-1 text-right text-sm font-bold text-white">
+    <section className="space-y-1.5">
+      <header className="sticky top-12 z-10 flex items-center justify-between gap-2 rounded-lg bg-[#F5FAFF]/95 px-1 py-1 backdrop-blur">
+        <h3 className="text-sm font-bold text-slate-700">{etiquetaDia(dia)}</h3>
+        <span className="rounded-full bg-brand-500 px-2.5 py-0.5 text-right text-xs font-bold text-white">
           {textoCajas(cajas)} · {formatNumero(unidades)} unid.
         </span>
       </header>

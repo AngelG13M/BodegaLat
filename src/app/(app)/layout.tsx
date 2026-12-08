@@ -21,8 +21,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <CatalogoProvider>
       <Navegacion />
-      <div className="lg:pl-[17rem]">
-        <main className="mx-auto w-full max-w-3xl px-4 pb-24 pt-5">{children}</main>
+      <div className="lg:pl-[15rem]">
+        <main className="mx-auto w-full max-w-3xl px-3 pb-16 pt-3">{children}</main>
       </div>
     </CatalogoProvider>
   );

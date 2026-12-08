@@ -17,56 +17,52 @@ export function TareaCard({ tarea, onAvance, onCompletar, onEditar, onEliminar }
   const total = totalUnidades(tarea);
   const hechas = unidadesHechas(tarea);
   return (
-    <article className="card p-4">
+    <article className="card space-y-2 p-3">
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 space-y-1.5">
-          <h3 className="break-words text-xl font-extrabold text-slate-800">{tarea.producto}</h3>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
+        <div className="min-w-0 space-y-1">
+          <h3 className="break-words text-base font-extrabold leading-tight text-slate-800">
+            {tarea.producto}
+          </h3>
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500">
             <TipoBadge tipo={tarea.tipo} />
             {tarea.lote && (
               <span className="inline-flex items-center gap-1">
-                <Tag size={14} /> Lote {tarea.lote}
+                <Tag size={12} /> Lote {tarea.lote}
               </span>
             )}
             <span className="inline-flex items-center gap-1">
-              <User size={14} /> {tarea.responsable}
+              <User size={12} /> {tarea.responsable}
             </span>
           </div>
         </div>
-        <div className="-mr-2 -mt-1 flex">
+        <div className="-mr-1.5 -mt-1 flex">
           <IconButton label="Editar tarea" onClick={onEditar}>
-            <Pencil size={18} />
+            <Pencil size={16} />
           </IconButton>
           <IconButton label="Eliminar tarea" tono="peligro" onClick={onEliminar}>
-            <Trash2 size={18} />
+            <Trash2 size={16} />
           </IconButton>
         </div>
       </div>
 
-      <div className="mt-3 rounded-2xl bg-brand-50 px-4 py-3">
-        <p className="flex items-start gap-2 text-lg font-extrabold leading-snug text-brand-800">
-          <Package size={20} className="mt-1 shrink-0" />
+      <div className="rounded-lg bg-brand-50 px-2.5 py-1.5">
+        <p className="flex items-start gap-1.5 text-sm font-bold leading-snug text-brand-800">
+          <Package size={15} className="mt-0.5 shrink-0" />
           <span>Pendiente: {textoPendiente(tarea)}</span>
         </p>
-        <p className="mt-1 text-sm text-slate-600">
-          Pedido: {desglose(tarea)} = {formatNumero(total)} unid.
+        <p className="text-xs text-slate-600">
+          Pedido: {desglose(tarea)} = {formatNumero(total)} unid. · Hecho: {formatNumero(hechas)}
         </p>
       </div>
 
-      <div className="mt-3 space-y-1">
-        <BarraProgreso valor={hechas} total={total} />
-        <p className="text-sm text-slate-500">
-          Hecho: <strong className="text-slate-700">{formatNumero(hechas)}</strong> de{" "}
-          {formatNumero(total)} unidades
-        </p>
-      </div>
+      <BarraProgreso valor={hechas} total={total} />
 
-      <div className="mt-4 grid grid-cols-[1fr_auto] gap-2">
-        <Button onClick={onAvance} tamano="lg">
-          <Plus size={20} /> Registrar avance
+      <div className="grid grid-cols-[1fr_auto] gap-2">
+        <Button onClick={onAvance}>
+          <Plus size={16} /> Registrar avance
         </Button>
-        <Button onClick={onCompletar} tamano="lg" variante="secundario" aria-label="Completar todo">
-          <CheckCheck size={20} />
+        <Button onClick={onCompletar} variante="secundario" aria-label="Completar todo">
+          <CheckCheck size={16} />
           <span className="hidden sm:inline">Completar todo</span>
           <span className="sm:hidden">Todo</span>
         </Button>

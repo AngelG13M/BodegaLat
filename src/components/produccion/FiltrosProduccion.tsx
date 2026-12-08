@@ -35,7 +35,7 @@ export function FiltrosProduccion({
         aria-label="Filtrar por responsable"
         value={filtros.responsable}
         onChange={(e) => onCambio({ ...filtros, responsable: e.target.value })}
-        className="py-2.5 text-[15px]"
+        className="py-1.5 text-sm"
       >
         <option value="">Todos los responsables</option>
         {responsables.map((r) => (
@@ -49,7 +49,7 @@ export function FiltrosProduccion({
         aria-label="Filtrar por tipo"
         value={filtros.tipo}
         onChange={(e) => onCambio({ ...filtros, tipo: e.target.value as Tipo | "" })}
-        className="py-2.5 text-[15px]"
+        className="py-1.5 text-sm"
       >
         <option value="">Todos los tipos</option>
         {TIPOS.map((t) => (

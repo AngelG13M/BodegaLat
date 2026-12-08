@@ -201,13 +201,13 @@ export function Desplegable<T extends string>({
         aria-controls={abierto ? listaId : undefined}
         onClick={() => (abierto ? cerrar() : setAbierto(true))}
         className={cn(
-          "input flex min-h-[52px] items-center gap-3 text-left",
-          abierto && "border-brand-400 ring-4 ring-brand-100",
+          "input flex min-h-[2.4rem] items-center gap-2 text-left",
+          abierto && "border-brand-400 ring-2 ring-brand-100",
           invalido && "input-error",
         )}
       >
         {seleccionada?.icono && (
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-600">
             {seleccionada.icono}
           </span>
         )}
@@ -220,7 +220,7 @@ export function Desplegable<T extends string>({
           {textoBoton || placeholder}
         </span>
         <ChevronDown
-          size={20}
+          size={17}
           className={cn("shrink-0 text-slate-400 transition-transform", abierto && "rotate-180")}
         />
       </button>
@@ -230,7 +230,7 @@ export function Desplegable<T extends string>({
         createPortal(
           <div
             ref={panelRef}
-            className="fixed z-[60] flex animate-fade-in flex-col overflow-hidden rounded-2xl border border-brand-100 bg-white shadow-lift"
+            className="fixed z-[60] flex animate-fade-in flex-col overflow-hidden rounded-xl border border-brand-100 bg-white shadow-lift"
             style={{
               left: pos.left,
               width: pos.width,
@@ -242,8 +242,8 @@ export function Desplegable<T extends string>({
             {buscador && (
               <div className="relative shrink-0 border-b border-slate-100 bg-brand-50/60">
                 <Search
-                  size={18}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-400"
+                  size={16}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-brand-400"
                 />
                 <input
                   type="search"
@@ -254,7 +254,7 @@ export function Desplegable<T extends string>({
                   autoComplete="off"
                   aria-label={placeholderBuscador}
                   aria-controls={listaId}
-                  className="w-full bg-transparent py-3.5 pl-10 pr-4 text-base outline-none placeholder:text-slate-400"
+                  className="w-full bg-transparent py-2 pl-9 pr-3 text-[16px] outline-none placeholder:text-slate-400 sm:text-sm"
                 />
               </div>
             )}
@@ -262,7 +262,7 @@ export function Desplegable<T extends string>({
               ref={listaRef}
               id={listaId}
               role="listbox"
-              className="flex-1 overflow-y-auto overscroll-contain p-1.5"
+              className="flex-1 overflow-y-auto overscroll-contain p-1"
             >
               {filtradas.length === 0 && (
                 <li className="px-3 py-5 text-center text-slate-500">
@@ -278,7 +278,7 @@ export function Desplegable<T extends string>({
                       onClick={() => elegir(o)}
                       onPointerEnter={() => setResaltado(i)}
                       className={cn(
-                        "flex min-h-[48px] w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-base transition-colors",
+                        "flex min-h-[2.4rem] w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors",
                         sel
                           ? "bg-brand-500 font-semibold text-white"
                           : i === resaltado
@@ -289,7 +289,7 @@ export function Desplegable<T extends string>({
                       {o.icono && (
                         <span
                           className={cn(
-                            "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
+                            "flex h-6 w-6 shrink-0 items-center justify-center rounded-md",
                             sel ? "bg-white/20" : "bg-brand-50 text-brand-600",
                           )}
                         >
@@ -297,7 +297,7 @@ export function Desplegable<T extends string>({
                         </span>
                       )}
                       <span className="flex-1">{o.label}</span>
-                      {sel && <Check size={18} className="shrink-0" />}
+                      {sel && <Check size={16} className="shrink-0" />}
                     </button>
                   </li>
                 );

@@ -22,6 +22,7 @@ import type { Avance, RangoDias, Tarea, TareaInput, Tipo } from "@/types";
 import {
   aFecha,
   leerCantidadDoc,
+  leerInventario,
   leerSaldos,
   num,
   porFechaAsc,
@@ -116,6 +117,7 @@ function aAvance(s: Snap): Avance {
     fecha: aFecha(d.fecha),
     dia: txt(d.dia),
     ...leerCantidadDoc(d),
+    ...leerInventario(d),
   };
 }
 

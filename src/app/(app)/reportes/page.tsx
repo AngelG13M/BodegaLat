@@ -54,10 +54,10 @@ export default function ReportesPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <TituloPagina titulo="Reportes" subtitulo="Descarga en Excel los registros finalizados." />
 
-      <Card className="space-y-4 p-4">
+      <Card className="space-y-3 p-3">
         <div className="flex flex-wrap gap-2">
           {ATAJOS.map((a) => {
             const r = a.rango();
@@ -68,7 +68,7 @@ export default function ReportesPage() {
                 type="button"
                 onClick={() => setRango(r)}
                 className={cn(
-                  "h-10 rounded-full px-4 text-sm font-semibold transition",
+                  "h-8 rounded-full px-3 text-sm font-semibold transition",
                   activo ? "bg-brand-500 text-white" : "bg-brand-50 text-brand-700 hover:bg-brand-100",
                 )}
               >
@@ -77,7 +77,7 @@ export default function ReportesPage() {
             );
           })}
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2">
           <Campo label="Desde" htmlFor="desde">
             <Input
               id="desde"
@@ -102,9 +102,9 @@ export default function ReportesPage() {
         </p>
       </Card>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-2 sm:grid-cols-2">
         <BotonReporte
-          icono={<ClipboardList size={28} />}
+          icono={<ClipboardList size={22} />}
           titulo="Excel Producción"
           detalle="Fecha, Tipo, Producto, Lote, Unid. por caja, Cajas, Saldo, Totales, Responsable"
           cargando={generando === "produccion"}
@@ -112,7 +112,7 @@ export default function ReportesPage() {
           onClick={() => exportar("produccion")}
         />
         <BotonReporte
-          icono={<Truck size={28} />}
+          icono={<Truck size={22} />}
           titulo="Excel Despacho"
           detalle="Fecha, Tipo, Producto, Lote, Unid. por caja, Cajas, Saldo, Totales"
           cargando={generando === "despacho"}
@@ -136,13 +136,13 @@ function BotonReporte(props: {
   onClick: () => void;
 }) {
   return (
-    <Card className="flex flex-col gap-3 p-4">
-      <div className="flex items-center gap-3">
-        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+    <Card className="flex flex-col gap-2 p-3">
+      <div className="flex items-center gap-2">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
           {props.icono}
         </span>
         <div>
-          <p className="text-lg font-bold">{props.titulo.replace("Excel ", "")}</p>
+          <p className="text-base font-bold">{props.titulo.replace("Excel ", "")}</p>
           <p className="text-xs text-slate-500">{props.detalle}</p>
         </div>
       </div>
@@ -154,7 +154,7 @@ function BotonReporte(props: {
         disabled={props.deshabilitado}
         onClick={props.onClick}
       >
-        {!props.cargando && <Download size={20} />} {props.titulo}
+        {!props.cargando && <Download size={17} />} {props.titulo}
       </Button>
     </Card>
   );

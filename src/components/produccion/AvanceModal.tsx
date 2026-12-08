@@ -74,7 +74,7 @@ export function AvanceModal({ tarea, onCerrar }: { tarea: Tarea; onCerrar: () =>
       onCerrar={onCerrar}
       titulo="Registrar avance"
       pie={
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2">
           <Button variante="secundario" onClick={onCerrar}>
             Cancelar
           </Button>
@@ -84,9 +84,9 @@ export function AvanceModal({ tarea, onCerrar }: { tarea: Tarea; onCerrar: () =>
         </div>
       }
     >
-      <div className="space-y-5">
-        <div className="rounded-2xl bg-brand-50 p-4">
-          <p className="text-lg font-extrabold text-slate-800">{tarea.producto}</p>
+      <div className="space-y-3">
+        <div className="rounded-xl bg-brand-50 p-3">
+          <p className="text-base font-extrabold text-slate-800">{tarea.producto}</p>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-600">
             <TipoBadge tipo={tarea.tipo} />
             {tarea.lote && <span>Lote {tarea.lote}</span>}
@@ -130,7 +130,7 @@ export function AvanceModal({ tarea, onCerrar }: { tarea: Tarea; onCerrar: () =>
                   aria-checked={marcado}
                   onClick={() => alternar(i)}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left transition",
+                    "flex w-full items-center gap-2 rounded-xl border-2 px-3 py-2 text-left transition",
                     marcado
                       ? "border-brand-500 bg-brand-50 text-brand-900"
                       : "border-slate-200 bg-white text-slate-700",
@@ -157,12 +157,12 @@ export function AvanceModal({ tarea, onCerrar }: { tarea: Tarea; onCerrar: () =>
 
         <div
           className={cn(
-            "flex items-center gap-3 rounded-2xl px-4 py-3",
+            "flex items-center gap-2 rounded-xl px-3 py-2",
             hayAlgo ? "bg-brand-50 text-brand-900" : "bg-slate-50 text-slate-500",
           )}
         >
-          <Package size={22} className="shrink-0" />
-          <p className="text-[15px] font-semibold">
+          <Package size={18} className="shrink-0" />
+          <p className="text-sm font-semibold">
             {hayAlgo && cantidadAhora ? resumenCantidad(cantidadAhora) : "Elige lo terminado."}
           </p>
         </div>

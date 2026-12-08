@@ -57,19 +57,19 @@ export function Navegacion() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-brand-100 bg-white/95 px-3 backdrop-blur lg:pl-[17rem]">
+      <header className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-brand-100 bg-white/95 px-3 backdrop-blur lg:pl-[15rem]">
         <button
           type="button"
           onClick={() => setAbierto(true)}
           aria-label="Abrir menú"
-          className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-700 hover:bg-brand-50 lg:hidden"
+          className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-700 hover:bg-brand-50 lg:hidden"
         >
-          <Menu size={26} />
+          <Menu size={20} />
         </button>
         <Link href="/produccion" className="lg:hidden">
           <Logo />
         </Link>
-        <span className="hidden text-lg font-semibold text-slate-500 lg:block">
+        <span className="hidden text-base font-semibold text-slate-500 lg:block">
           {MENU.find((m) => pathname.startsWith(m.href))?.label}
         </span>
       </header>
@@ -87,20 +87,20 @@ export function Navegacion() {
       <aside
         aria-label="Menú principal"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-[17rem] max-w-[85vw] flex-col bg-white shadow-lift transition-transform duration-200",
+          "fixed inset-y-0 left-0 z-50 flex w-[15rem] max-w-[85vw] flex-col bg-white shadow-lift transition-transform duration-200",
           "lg:translate-x-0 lg:border-r lg:border-brand-100 lg:shadow-none",
           abierto ? "translate-x-0" : "-translate-x-full",
         )}
       >
-        <div className="flex h-16 items-center justify-between border-b border-brand-100 px-4">
+        <div className="flex h-12 items-center justify-between border-b border-brand-100 px-3">
           <Logo />
           <button
             type="button"
             onClick={() => setAbierto(false)}
             aria-label="Cerrar menú"
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 lg:hidden"
+            className="flex h-8 w-8 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 lg:hidden"
           >
-            <X size={22} />
+            <X size={18} />
           </button>
         </div>
 
@@ -112,13 +112,13 @@ export function Navegacion() {
                 key={href}
                 href={href}
                 className={cn(
-                  "flex h-14 items-center gap-3 rounded-2xl px-4 text-[17px] font-semibold transition",
+                  "flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition",
                   activo
                     ? "bg-brand-500 text-white shadow-md shadow-brand-500/25"
                     : "text-slate-600 hover:bg-brand-50 hover:text-brand-700",
                 )}
               >
-                <Icono size={22} />
+                <Icono size={18} />
                 {label}
               </Link>
             );
@@ -129,9 +129,9 @@ export function Navegacion() {
           <button
             type="button"
             onClick={cerrarSesion}
-            className="flex h-14 w-full items-center gap-3 rounded-2xl px-4 text-[17px] font-semibold text-slate-600 hover:bg-red-50 hover:text-red-600"
+            className="flex h-10 w-full items-center gap-2 rounded-xl px-3 text-sm font-semibold text-slate-600 hover:bg-red-50 hover:text-red-600"
           >
-            <LogOut size={22} />
+            <LogOut size={18} />
             Cerrar sesión
           </button>
         </div>

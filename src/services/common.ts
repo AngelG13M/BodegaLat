@@ -1,6 +1,6 @@
 import { Timestamp, type DocumentData, type QueryDocumentSnapshot } from "firebase/firestore";
 import { conTotales } from "@/lib/cajas";
-import type { CantidadConTotales } from "@/types";
+import type { CantidadConTotales, Inventario } from "@/types";
 
 export function aFecha(valor: unknown): Date | null {
   return valor instanceof Timestamp ? valor.toDate() : null;
@@ -15,6 +15,16 @@ export function num(valor: unknown): number {
 }
 
 export type Snap = QueryDocumentSnapshot<DocumentData>;
+
+/** Marca de inventario. Sin el campo (registros antiguos) = pendiente de subir. */
+export function leerInventario(d: DocumentData): Inventario {
+  const subido = d.subidoInventario === true;
+  return {
+    subidoInventario: subido,
+    subidoInventarioFecha: subido ? aFecha(d.subidoInventarioFecha) : null,
+    subidoInventarioPor: subido ? txt(d.subidoInventarioPor) : "",
+  };
+}
 
 /**
  * Lee los saldos de un documento. Admite el formato anterior con un solo

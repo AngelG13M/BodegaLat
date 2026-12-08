@@ -74,7 +74,7 @@ export function DespachoForm({ despacho, onCerrar }: { despacho?: Despacho; onCe
       onCerrar={onCerrar}
       titulo={despacho ? "Editar despacho" : "Nuevo despacho"}
       pie={
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2">
           <Button variante="secundario" onClick={onCerrar}>
             Cancelar
           </Button>
@@ -84,12 +84,13 @@ export function DespachoForm({ despacho, onCerrar }: { despacho?: Despacho; onCe
         </div>
       }
     >
-      <div className="space-y-5">
-        <div className="flex items-center gap-2 rounded-xl bg-brand-50 px-4 py-2.5 text-brand-800">
+      <div className="space-y-3">
+        <div className="flex items-center gap-2 rounded-xl bg-brand-50 px-3 py-1.5 text-brand-800">
           <CalendarDays size={18} />
           Fecha: <strong>{formatDia(despacho?.dia || diaLima())}</strong>
         </div>
 
+        <div className="grid gap-3 sm:grid-cols-2">
         <Campo label="1. Tipo" htmlFor="tipo-desp" error={errores.tipo}>
           <TipoSelector
             id="tipo-desp"
@@ -116,6 +117,8 @@ export function DespachoForm({ despacho, onCerrar }: { despacho?: Despacho; onCe
             }}
           />
         </Campo>
+
+        </div>
 
         <Campo label="3. Lote" htmlFor="lote-desp" opcional>
           <Input

@@ -90,9 +90,9 @@ export function ProductosManager() {
   };
 
   return (
-    <Card className="p-4">
-      <h2 className="mb-4 flex items-center gap-2 text-lg font-bold">
-        <Boxes size={20} className="text-brand-500" /> Productos
+    <Card className="p-3">
+      <h2 className="mb-2 flex items-center gap-2 text-base font-bold">
+        <Boxes size={17} className="text-brand-500" /> Productos
       </h2>
 
       <Select
@@ -128,7 +128,7 @@ export function ProductosManager() {
           className="uppercase placeholder:normal-case"
         />
         <Button type="submit" cargando={guardando} className="shrink-0">
-          <Plus size={20} /> Agregar
+          <Plus size={17} /> Agregar
         </Button>
       </form>
 
@@ -148,13 +148,13 @@ export function ProductosManager() {
       </div>
 
       {visibles.length === 0 ? (
-        <p className="rounded-xl bg-brand-50 px-4 py-6 text-center text-slate-600">
+        <p className="rounded-xl bg-brand-50 px-3 py-6 text-center text-slate-600">
           {busqueda ? "Sin resultados" : "No hay productos de este tipo."}
         </p>
       ) : (
-        <ul className="max-h-[28rem] divide-y divide-slate-100 overflow-y-auto rounded-2xl border border-slate-100">
+        <ul className="max-h-[28rem] divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-100">
           {visibles.map((p) => (
-            <li key={p.id} className="flex min-h-[52px] items-center gap-1 py-1 pl-4 pr-1">
+            <li key={p.id} className="flex min-h-[40px] items-center gap-1 py-1 pl-4 pr-1">
               {editandoId === p.id ? (
                 <EditorNombre
                   inicial={p.nombre}
