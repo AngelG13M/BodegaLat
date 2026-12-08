@@ -68,7 +68,7 @@ export default function ReportesPage() {
                 type="button"
                 onClick={() => setRango(r)}
                 className={cn(
-                  "h-8 rounded-full px-3 text-sm font-semibold transition",
+                  "h-9 sm:h-8 rounded-full px-3 text-sm font-semibold transition",
                   activo ? "bg-brand-500 text-white" : "bg-brand-50 text-brand-700 hover:bg-brand-100",
                 )}
               >

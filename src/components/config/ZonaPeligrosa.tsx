@@ -173,7 +173,7 @@ function DialogoLimpiar({ onCerrar }: { onCerrar: () => void }) {
             </p>
             <Link
               href="/reportes"
-              className="mt-3 inline-flex h-8 items-center gap-2 rounded-xl bg-white px-3 text-sm font-semibold text-brand-700 shadow-soft hover:bg-brand-100"
+              className="mt-3 inline-flex h-9 sm:h-8 items-center gap-2 rounded-xl bg-white px-3 text-sm font-semibold text-brand-700 shadow-soft hover:bg-brand-100"
             >
               <FileSpreadsheet size={18} /> Ir a Reportes
             </Link>

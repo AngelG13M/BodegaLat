@@ -5,8 +5,13 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
-    /* Letra base de 14px: toda la interfaz (rem) queda más compacta. */
-    font-size: 14px;
+    /* Letra base: 15px en celular (cómoda para el dedo) y 14px en PC (compacta). */
+    font-size: 15px;
+  }
+  @media (min-width: 1024px) {
+    html {
+      font-size: 14px;
+    }
   }
   body {
     @apply bg-[#F5FAFF] text-slate-800 antialiased;

@@ -23,9 +23,9 @@ const variantes: Record<Variante, string> = {
 };
 
 const tamanos: Record<Tamano, string> = {
-  sm: "h-8 px-2.5 text-xs gap-1 rounded-md",
-  md: "h-9 px-3 text-sm gap-1.5 rounded-lg",
-  lg: "h-10 px-4 text-sm gap-2 rounded-lg",
+  sm: "h-9 px-2.5 text-sm gap-1 rounded-md sm:h-8 sm:text-xs",
+  md: "h-10 px-3 text-sm gap-1.5 rounded-lg sm:h-9",
+  lg: "h-11 px-4 text-sm gap-2 rounded-lg sm:h-10",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(

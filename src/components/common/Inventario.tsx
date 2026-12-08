@@ -70,7 +70,7 @@ export function CheckInventario({
       disabled={guardando}
       onClick={cambiar}
       className={cn(
-        "inline-flex h-7 items-center gap-1.5 rounded-lg border pl-1.5 pr-2 text-xs font-semibold transition disabled:opacity-60",
+        "inline-flex h-9 items-center gap-1.5 rounded-lg border pl-2 pr-2.5 text-sm font-semibold sm:h-8 sm:pl-1.5 sm:pr-2 sm:text-xs transition disabled:opacity-60",
         subido
           ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
           : "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100",
@@ -121,7 +121,7 @@ export function FiltroInventario({
             aria-checked={valor === o.valor}
             onClick={() => onCambio(o.valor)}
             className={cn(
-              "h-7 rounded-md px-2.5 text-xs font-semibold transition",
+              "h-9 rounded-md px-2.5 text-sm font-semibold sm:h-8 sm:text-xs transition",
               valor === o.valor ? "bg-white text-brand-700 shadow-soft" : "text-slate-500 hover:text-brand-700",
             )}
           >

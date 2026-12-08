@@ -104,7 +104,7 @@ export function Pestanas<T extends string>({
           aria-selected={valor === o.valor}
           onClick={() => onCambio(o.valor)}
           className={cn(
-            "flex h-8 items-center justify-center gap-1.5 rounded-md px-2 text-sm font-semibold transition",
+            "flex h-9 sm:h-8 items-center justify-center gap-1.5 rounded-md px-2 text-sm font-semibold transition",
             valor === o.valor
               ? "bg-white text-brand-700 shadow-soft"
               : "text-slate-500 hover:text-brand-700",

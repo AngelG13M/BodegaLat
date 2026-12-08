@@ -48,7 +48,7 @@ export function Modal({ abierto, onCerrar, titulo, children, pie }: ModalProps) 
             type="button"
             onClick={onCerrar}
             aria-label="Cerrar"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
           >
             <X size={18} />
           </button>

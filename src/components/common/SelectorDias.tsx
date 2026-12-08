@@ -30,7 +30,7 @@ export function SelectorDias({ rango, onCambio }: SelectorDiasProps) {
             type="button"
             onClick={() => onCambio(r)}
             className={cn(
-              "h-8 rounded-full px-3 text-sm font-semibold transition",
+              "h-9 sm:h-8 rounded-full px-3 text-sm font-semibold transition",
               activo
                 ? "bg-brand-500 text-white shadow-md shadow-brand-500/25"
                 : "bg-white text-slate-600 shadow-soft hover:text-brand-700",
@@ -42,7 +42,7 @@ export function SelectorDias({ rango, onCambio }: SelectorDiasProps) {
       })}
       <label
         className={cn(
-          "relative flex h-8 items-center gap-2 rounded-full pl-3 pr-2 text-sm font-semibold shadow-soft",
+          "relative flex h-9 sm:h-8 items-center gap-2 rounded-full pl-3 pr-2 text-sm font-semibold shadow-soft",
           unDia && rango.desde !== diaLima() ? "bg-brand-500 text-white" : "bg-white text-slate-600",
         )}
       >
